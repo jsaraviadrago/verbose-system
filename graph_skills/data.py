@@ -19,7 +19,7 @@ def buscar_jugador(nombre: str) -> str:
     """
     filas = q(
         """
-        MATCH (p:Player) WHERE toLower(p.name) CONTAINS toLower($nombre)
+        MATCH (p:Player) WHERE apoc.text.clean(p.name) CONTAINS apoc.text.clean($nombre)
         OPTIONAL MATCH (p)-[:PLAYED_FOR]->(t:Team)
         RETURN p.id AS id, p.name AS nombre, collect(DISTINCT t.name) AS equipos
         ORDER BY nombre, id
@@ -52,7 +52,7 @@ def buscar_equipo(nombre: str) -> str:
     filas = q(
         """
         MATCH (t:Team)-[:USED_NAME]->(n:TeamName)
-        WHERE toLower(n.name) CONTAINS toLower($nombre)
+        WHERE apoc.text.clean(n.name) CONTAINS apoc.text.clean($nombre)
         RETURN DISTINCT t.name AS equipo_actual, n.name AS coincidio_con, n.nameType AS tipo
         """,
         {"nombre": nombre},
@@ -74,17 +74,17 @@ def buscar_partido(equipo1: str, equipo2: str | None = None, edicion: str | None
     """
     cypher = """
         MATCH (t1:Team)-[:PLAYED_MATCH]->(m:Match)-[:IN_EDITION]->(e:Edition)
-        WHERE toLower(t1.name) CONTAINS toLower($equipo1)
+        WHERE apoc.text.clean(t1.name) CONTAINS apoc.text.clean($equipo1)
     """
     params = {"equipo1": equipo1}
     if equipo2:
         cypher += """
         MATCH (t2:Team)-[:PLAYED_MATCH]->(m)
-        WHERE toLower(t2.name) CONTAINS toLower($equipo2) AND t1 <> t2
+        WHERE apoc.text.clean(t2.name) CONTAINS apoc.text.clean($equipo2) AND t1 <> t2
         """
         params["equipo2"] = equipo2
     if edicion:
-        cypher += " AND toLower(e.name) CONTAINS toLower($edicion)"
+        cypher += " AND apoc.text.clean(e.name) CONTAINS apoc.text.clean($edicion)"
         params["edicion"] = edicion
     cypher += " RETURN DISTINCT m.partido AS partido, m.fecha AS fecha, e.name AS edicion ORDER BY m.fecha"
 

@@ -80,7 +80,11 @@ MERGE (a)-[:PARTICIPATED_IN]->(b);
 
 LOAD CSV WITH HEADERS FROM '<BASE_URL>/relationships/team_reached_stage.csv' AS row
 MATCH (a:Team {id: row.`:START_ID`}), (b:Stage {id: row.`:END_ID`})
-MERGE (a)-[r:REACHED_STAGE]->(b)
+// La edición es parte de la clave: un equipo llega a la misma fase en varias ediciones (39 filas,
+// 24 pares equipo-fase). Sin ella el MERGE deja una sola relación por par y las skills que leen
+// r.editionId pierden ediciones. Así está cargado Aura hoy (39 relaciones).
+MATCH (e:Edition {id: row.EDITION_ID})
+MERGE (a)-[r:REACHED_STAGE {editionId: row.EDITION_ID}]->(b)
 SET r.stageOrder = toInteger(row.STAGE_ORDER);
 
 LOAD CSV WITH HEADERS FROM '<BASE_URL>/relationships/team_used_name.csv' AS row
@@ -101,8 +105,8 @@ SET r.teamId = row.TEAM_ID, r.yellowCards = toInteger(row.YELLOW_CARDS),
 
 LOAD CSV WITH HEADERS FROM '<BASE_URL>/relationships/player_played_for_team.csv' AS row
 MATCH (a:Player {id: row.`:START_ID`}), (b:Team {id: row.`:END_ID`})
-MERGE (a)-[r:PLAYED_FOR]->(b)
-SET r.editionId = row.EDITION_ID;
+// Igual que REACHED_STAGE: una relación por edición (228 filas, 134 pares jugador-equipo).
+MERGE (a)-[r:PLAYED_FOR {editionId: row.EDITION_ID}]->(b);
 
 LOAD CSV WITH HEADERS FROM '<BASE_URL>/relationships/award_for_team.csv' AS row
 MATCH (a:Award {id: row.`:START_ID`}), (b:Team {id: row.`:END_ID`})
