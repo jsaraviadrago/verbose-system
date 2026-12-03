@@ -8,6 +8,18 @@ listo para presentar — el LLM no calcula nada, solo lo redacta.
 import pandas as pd
 from graph_skills._client import q, resolver_jugador, resolver_equipo
 
+# r.confidence de SCORED_IN y CARDED_IN viene de IDENTITY_CONFIDENCE: MEDIUM es un registro donde
+# el nombre de la planilla se atribuyó a este jugador sin certeza (F20). Se muestra, no se esconde.
+_DUDOSO = "identidad no confirmada"
+_REGLA_DUDOSO = (
+    f"REGLA: los registros marcados ({_DUDOSO}) se atribuyeron a este jugador por un nombre parecido, "
+    "sin certeza. Menciónalo al dar esas cifras; no las presentes como seguras."
+)
+
+
+def _es_dudoso(confianza) -> bool:
+    return str(confianza or "").upper() == "MEDIUM"
+
 
 def jugador_perfil_historico(nombre: str) -> str:
     """
@@ -30,7 +42,7 @@ def jugador_perfil_historico(nombre: str) -> str:
         """
         MATCH (p:Player {id: $player_id})-[r:SCORED_IN]->(e:Edition)
         MATCH (t:Team {id: r.teamId})
-        RETURN e.name AS edicion, t.name AS equipo, r.goals AS goles
+        RETURN e.name AS edicion, t.name AS equipo, r.goals AS goles, r.confidence AS confianza
         ORDER BY e.year, e.name
         """,
         {"player_id": player_id},
@@ -42,7 +54,8 @@ def jugador_perfil_historico(nombre: str) -> str:
         OPTIONAL MATCH (rival:Team)-[:PLAYED_MATCH]->(m)
         WHERE rival <> t
         RETURN t.name AS equipo, m.fecha AS fecha, m.partido AS partido,
-               rival.name AS rival, r.yellowCards AS amarillas, r.redCards AS rojas
+               rival.name AS rival, r.yellowCards AS amarillas, r.redCards AS rojas,
+               r.confidence AS confianza
         """,
         {"player_id": player_id},
     )
@@ -64,14 +77,14 @@ def jugador_perfil_historico(nombre: str) -> str:
     if goles:
         por_equipo: dict[str, list] = {}
         for g in goles:
-            por_equipo.setdefault(g["equipo"], []).append((g["edicion"], g["goles"]))
+            por_equipo.setdefault(g["equipo"], []).append((g["edicion"], g["goles"], _es_dudoso(g.get("confianza"))))
         lineas.append("")
         lineas.append("GOLES:")
         for equipo, registros in por_equipo.items():
             lineas.append(f"  {equipo}:")
-            for edicion, goles_ed in registros:
-                lineas.append(f"    - {edicion}: {goles_ed} goles")
-            total = sum(g for _, g in registros)
+            for edicion, goles_ed, dudoso in registros:
+                lineas.append(f"    - {edicion}: {goles_ed} goles" + (f" ({_DUDOSO})" if dudoso else ""))
+            total = sum(g for _, g, _ in registros)
             lineas.append(f"    Total en {equipo}: {total} goles")
     else:
         lineas.append("")
@@ -90,6 +103,7 @@ def jugador_perfil_historico(nombre: str) -> str:
             lineas.append(
                 f"  - Fecha {t['fecha']}, Partido {t['partido']}{rival} ({t['equipo']}): "
                 f"{', '.join(partes) or 'sin sanción registrada'}"
+                + (f" ({_DUDOSO})" if _es_dudoso(t.get("confianza")) else "")
             )
 
     if premios:
@@ -100,6 +114,8 @@ def jugador_perfil_historico(nombre: str) -> str:
 
     lineas.append("")
     lineas.append("REGLA: Muestra cada equipo por separado en goles. NO sumes totales entre equipos distintos.")
+    if any(_es_dudoso(r.get("confianza")) for r in goles + tarjetas):
+        lineas.append(_REGLA_DUDOSO)
     return "\n".join(lineas)
 
 
@@ -113,7 +129,8 @@ def top_goleadores_historico(n: int = 10) -> str:
         """
         MATCH (p:Player)-[r:SCORED_IN]->(e:Edition)
         MATCH (t:Team {id: r.teamId})
-        RETURN p.name AS jugador, t.name AS equipo, sum(r.goals) AS goles
+        RETURN p.name AS jugador, t.name AS equipo, sum(r.goals) AS goles,
+               sum(CASE WHEN r.confidence = 'MEDIUM' THEN r.goals ELSE 0 END) AS goles_sin_confirmar
         ORDER BY goles DESC
         LIMIT $n
         """,
@@ -122,11 +139,17 @@ def top_goleadores_historico(n: int = 10) -> str:
     if not filas:
         return "No hay datos de goles en el grafo."
     df = pd.DataFrame(filas)
-    return (
+    texto = (
         f"Top {n} goleadores CLC — histórico, por jugador+equipo (grafo):\n"
         f"{df.to_string(index=False)}\n"
-        f"DATOS EXACTOS — no hagas cálculos adicionales, no sumes entre equipos distintos."
+        f"No hagas cálculos adicionales, no sumes entre equipos distintos."
     )
+    if any(f.get("goles_sin_confirmar") for f in filas):
+        texto += (
+            "\ngoles_sin_confirmar: parte de 'goles' que viene de registros con identidad no confirmada "
+            "(nombre parecido, sin certeza de que sea esta persona). Si es mayor que 0, dilo al dar esa cifra."
+        )
+    return texto
 
 
 def finales_por_equipo() -> str:
@@ -592,7 +615,7 @@ def partidos_por_fecha(numero_fecha, edicion: str = None) -> str:
     except (TypeError, ValueError):
         return f"'{numero_fecha}' no es un número de fecha válido."
 
-    filtro_edicion = "AND toLower(e.name) CONTAINS toLower($edicion)" if edicion else ""
+    filtro_edicion = "AND apoc.text.clean(e.name) CONTAINS apoc.text.clean($edicion)" if edicion else ""
     filas = q(
         f"""
         MATCH (m:Match {{fecha: $numero_fecha}})-[:IN_EDITION]->(e:Edition)
