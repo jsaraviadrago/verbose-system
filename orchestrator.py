@@ -7,6 +7,8 @@ con una clasificación de una sola palabra — ahí vive la capa "probabilístic
 de selección de agente que no existía en el router anterior (ese solo hacía
 matching de keywords, sin fallback).
 """
+import re
+
 from groq import Groq
 from agents import agent_historiador, agent_estadistico, agent_narrador
 from verificador import verificar_respuesta
@@ -43,10 +45,20 @@ _KEYWORDS = {
 
 
 def _detectar_por_palabras(pregunta: str) -> str | None:
-    q = f" {pregunta.lower()} "
-    puntajes = {agente: sum(1 for kw in kws if kw in q) for agente, kws in _KEYWORDS.items()}
-    mejor = max(puntajes, key=puntajes.get)
-    return mejor if puntajes[mejor] > 0 else None
+    """
+    Cada keyword cuenta solo como palabra o frase completa: antes 'gol' entraba
+    en 'golosina' y 'final' en 'finalmente', y 'gol' + 'goles' sumaban doble.
+    Si dos agentes empatan en el puntaje máximo, no se adivina por el orden del
+    diccionario: se devuelve None y decide el clasificador LLM.
+    """
+    q = pregunta.lower()
+    puntajes = {
+        agente: sum(1 for kw in kws if re.search(rf"(?<!\w){re.escape(kw.strip())}(?!\w)", q))
+        for agente, kws in _KEYWORDS.items()
+    }
+    maximo = max(puntajes.values())
+    mejores = [a for a, p in puntajes.items() if p == maximo]
+    return mejores[0] if maximo > 0 and len(mejores) == 1 else None
 
 
 def _clasificar_con_llm(client: Groq, pregunta: str) -> str:
