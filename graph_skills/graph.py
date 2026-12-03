@@ -118,8 +118,8 @@ def encontrar_conexiones(nombre1: str, nombre2: str, max_hops: int = 4) -> str:
     filas = q(
         f"""
         MATCH (a), (b)
-        WHERE (toLower(a.name) CONTAINS toLower($n1))
-          AND (toLower(b.name) CONTAINS toLower($n2))
+        WHERE (apoc.text.clean(a.name) CONTAINS apoc.text.clean($n1))
+          AND (apoc.text.clean(b.name) CONTAINS apoc.text.clean($n2))
           AND a <> b
         MATCH path = shortestPath((a)-[*..{max_hops}]-(b))
         RETURN [n IN nodes(path) | coalesce(n.name, n.id)] AS nodos,
@@ -157,7 +157,7 @@ def explorar_vecinos(nombre: str, tipos_relacion: list[str] | None = None) -> st
     filas = q(
         f"""
         MATCH (a)-[r]-(b)
-        WHERE toLower(coalesce(a.name, a.id)) CONTAINS toLower($nombre)
+        WHERE apoc.text.clean(coalesce(a.name, a.id)) CONTAINS apoc.text.clean($nombre)
         {filtro}
         RETURN DISTINCT type(r) AS relacion, coalesce(b.name, b.id) AS conectado_con,
                labels(b)[0] AS tipo

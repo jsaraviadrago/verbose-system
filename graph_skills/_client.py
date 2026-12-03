@@ -35,7 +35,7 @@ def resolver_jugador(nombre: str) -> tuple[str | None, str | None, list[str]]:
     """
     filas = q(
         """
-        MATCH (p:Player) WHERE toLower(p.name) CONTAINS toLower($nombre)
+        MATCH (p:Player) WHERE apoc.text.clean(p.name) CONTAINS apoc.text.clean($nombre)
         OPTIONAL MATCH (p)-[:PLAYED_FOR]->(t:Team)
         RETURN p.id AS id, p.name AS nombre, collect(DISTINCT t.name) AS equipos
         """,
@@ -62,7 +62,7 @@ def resolver_equipo(nombre: str) -> tuple[str | None, str | None, list[str]]:
     filas = q(
         """
         MATCH (t:Team)-[:USED_NAME]->(n:TeamName)
-        WHERE toLower(n.name) CONTAINS toLower($nombre)
+        WHERE apoc.text.clean(n.name) CONTAINS apoc.text.clean($nombre)
         RETURN DISTINCT t.id AS id, t.name AS nombre
         """,
         {"nombre": nombre},
@@ -92,7 +92,7 @@ def resolver_entidad(nombre: str) -> tuple[str | None, str | None, list[str]]:
     filas = q(
         """
         MATCH (a)
-        WHERE toLower(coalesce(a.name, a.id)) CONTAINS toLower($nombre)
+        WHERE apoc.text.clean(coalesce(a.name, a.id)) CONTAINS apoc.text.clean($nombre)
         RETURN DISTINCT elementId(a) AS eid, coalesce(a.name, a.id) AS nombre, labels(a)[0] AS tipo
         """,
         {"nombre": nombre},
