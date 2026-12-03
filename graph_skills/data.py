@@ -10,16 +10,37 @@ from graph_skills._client import q
 
 
 def buscar_jugador(nombre: str) -> str:
-    """Confirma si un jugador existe en el grafo y devuelve su nombre canónico."""
+    """
+    Confirma si un jugador existe en el grafo y devuelve su nombre canónico.
+
+    Devuelve una persona por PLAYER_ID, con sus equipos: hay nombres idénticos
+    que son personas distintas (4 'Jose Garcia'), y una lista de solo nombres
+    los hacía parecer repetidos o una sola persona.
+    """
     filas = q(
-        "MATCH (p:Player) WHERE toLower(p.name) CONTAINS toLower($nombre) "
-        "RETURN p.name AS nombre LIMIT 10",
+        """
+        MATCH (p:Player) WHERE toLower(p.name) CONTAINS toLower($nombre)
+        OPTIONAL MATCH (p)-[:PLAYED_FOR]->(t:Team)
+        RETURN p.id AS id, p.name AS nombre, collect(DISTINCT t.name) AS equipos
+        ORDER BY nombre, id
+        """,
         {"nombre": nombre},
     )
     if not filas:
         return f"No se encontró ningún jugador que coincida con '{nombre}'."
-    nombres = [f["nombre"] for f in filas]
-    return "Coincidencias encontradas: " + ", ".join(nombres)
+    lineas = [f"Coincidencias encontradas ({len(filas)} jugador(es) distinto(s)):"]
+    for f in filas[:15]:
+        equipos = ", ".join(e for e in f["equipos"] if e) or "sin equipo registrado"
+        lineas.append(f"  - {f['nombre']} (id {f['id']}; equipos: {equipos})")
+    if len(filas) > 15:
+        lineas.append(f"  ... y {len(filas) - 15} más; pide un nombre más completo.")
+    repetidos = sorted({f["nombre"] for f in filas if sum(g["nombre"] == f["nombre"] for g in filas) > 1})
+    if repetidos:
+        lineas.append(
+            "OJO: " + ", ".join(repetidos) + " corresponde(n) a varias personas distintas con el mismo "
+            "nombre; no sumes ni mezcles sus datos y pregunta cuál es si no queda claro."
+        )
+    return "\n".join(lineas)
 
 
 def buscar_equipo(nombre: str) -> str:

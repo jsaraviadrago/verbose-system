@@ -1,0 +1,138 @@
+# Clubes del mundo real que un modelo suele usar de relleno (F01).
+# Un nombre de esta lista en la respuesta debe estar en la fuente o en equipos_permitidos.
+# Uno por línea; se comparan sin acentos y respetando la mayúscula inicial.
+# España
+Real Madrid
+Barcelona
+Atletico de Madrid
+Atletico Madrid
+Sevilla
+Valencia
+Villarreal
+Real Sociedad
+Athletic Bilbao
+Athletic Club
+Real Betis
+Celta de Vigo
+Espanyol
+Getafe
+Osasuna
+Mallorca
+Girona
+# Inglaterra
+Arsenal
+Chelsea
+Liverpool
+Manchester United
+Manchester City
+Tottenham
+Newcastle
+Aston Villa
+West Ham
+Everton
+Leicester
+Leeds United
+Brighton
+Wolverhampton
+Nottingham Forest
+Crystal Palace
+Fulham
+# Italia
+Juventus
+Milan
+AC Milan
+Inter
+Inter de Milan
+Internazionale
+Napoli
+AS Roma
+Lazio
+Atalanta
+Fiorentina
+Torino
+Bologna
+Sampdoria
+Genoa
+# Alemania
+Bayern Munich
+Bayern de Munich
+Bayern Munchen
+Borussia Dortmund
+Borussia Monchengladbach
+RB Leipzig
+Bayer Leverkusen
+Schalke
+Wolfsburg
+Eintracht Frankfurt
+Stuttgart
+Werder Bremen
+Hamburgo
+# Francia
+Paris Saint-Germain
+PSG
+Olympique de Marsella
+Marsella
+Olympique de Lyon
+Lyon
+Monaco
+Lille
+Niza
+# Portugal y Países Bajos
+Benfica
+Porto
+Sporting de Lisboa
+Sporting CP
+Ajax
+PSV
+Feyenoord
+# Escocia, Turquía y otros de Europa
+Celtic
+Rangers
+Galatasaray
+Fenerbahce
+Besiktas
+Club Brujas
+Anderlecht
+Olympiacos
+Shakhtar Donetsk
+Dinamo de Kiev
+Estrella Roja
+Zenit
+# Sudamérica
+Boca Juniors
+River Plate
+Racing Club
+San Lorenzo
+Flamengo
+Palmeiras
+Corinthians
+Sao Paulo
+Santos FC
+Club Nacional
+Club Atletico Independiente
+Gremio
+Fluminense
+Penarol
+Colo-Colo
+Universidad de Chile
+Alianza Lima
+Sporting Cristal
+Club Universitario de Deportes
+Atletico Nacional
+Millonarios
+America de Cali
+Liga de Quito
+Barcelona de Guayaquil
+Cerro Porteno
+# Norte y Centroamérica, Asia
+Club America
+Chivas
+Cruz Azul
+Pumas UNAM
+Monterrey
+Tigres
+Inter Miami
+LA Galaxy
+Al Hilal
+Al Nassr
+Al Ittihad
