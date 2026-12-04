@@ -221,6 +221,34 @@ def _clubes_inventados(respuesta: str, fuente: str, equipos_permitidos) -> list[
     ]
 
 
+def clubes_fuera_del_torneo(texto: str, equipos_permitidos=None) -> list[str]:
+    """
+    Clubes reales (clubes_reales.txt) nombrados en `texto` que no son equipos del torneo
+    ni alias de uno. Se usa antes de llamar al modelo, sobre la pregunta del usuario,
+    para avisarle que ese club no juega la Copa (F01, F02).
+    """
+    if equipos_permitidos is None:
+        equipos_permitidos = _equipos_por_defecto()
+    texto_n = _sin_acentos(texto).lower()
+    permitidos = [_sin_acentos(e).lower() for e in equipos_permitidos]
+    ocupado = []
+    for equipo in sorted(permitidos, key=len, reverse=True):  # 'Real Madrid' es alias de un equipo
+        for m in re.finditer(rf"(?<!\w){re.escape(equipo)}(?!\w)", texto_n):
+            ocupado.append((m.start(), m.end()))
+    encontrados = []
+    for club in sorted(_CLUBES_REALES, key=len, reverse=True):
+        nombre = _sin_acentos(club).lower()
+        if any(_menciona(p, nombre) for p in permitidos):
+            continue
+        for m in re.finditer(rf"(?<!\w){re.escape(nombre)}(?!\w)", texto_n):
+            if any(a < m.end() and m.start() < b for a, b in ocupado):
+                continue
+            ocupado.append((m.start(), m.end()))
+            if club not in encontrados:
+                encontrados.append(club)
+    return encontrados
+
+
 def _suma_entre_equipos(respuesta: str, fuente: str) -> list[str]:
     """Capa 8: 'N goles' donde N es la suma de los totales de dos o más equipos."""
     totales = {m.group(1).strip(): int(m.group(2)) for m in _TOTAL_EQUIPO_RE.finditer(fuente)}
