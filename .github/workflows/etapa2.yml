@@ -10,6 +10,14 @@ on:
         description: "Opcional: solo los casos cuyo id contenga esto (p. ej. F26)"
         required: false
         default: ""
+      rama_harness:
+        description: "Rama de smarty-pants (para probar un cambio del harness antes de fusionarlo)"
+        required: false
+        default: "main"
+      rama_casos:
+        description: "Rama de well-actually (para probar casos nuevos antes de fusionarlos)"
+        required: false
+        default: "main"
 
 jobs:
   etapa2:
@@ -22,12 +30,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: jsaraviadrago/smarty-pants
+          ref: ${{ inputs.rama_harness || 'main' }}
           path: smarty-pants
           token: ${{ secrets.HARNESS_TOKEN }}
 
       - uses: actions/checkout@v4
         with:
           repository: jsaraviadrago/well-actually
+          ref: ${{ inputs.rama_casos || 'main' }}
           path: well-actually
           token: ${{ secrets.HARNESS_TOKEN }}
 
