@@ -148,6 +148,7 @@ def _run_agent(client: Groq, agent_key: str, messages: list) -> tuple[str, list[
     system = AGENT_SYSTEM_PROMPTS[agent_key]
     history = [{"role": "system", "content": system}] + messages
     raw_tool_outputs: list[str] = []
+    ya_insistio_sin_datos = False
 
     for _ in range(MAX_TOOL_ROUNDS):
         response = None
@@ -187,7 +188,24 @@ def _run_agent(client: Groq, agent_key: str, messages: list) -> tuple[str, list[
                     ),
                 })
                 continue
-            return "", raw_tool_outputs
+            if not ya_insistio_sin_datos:
+                # Sin tools ni texto: gpt-oss a veces gasta todo max_tokens razonando y
+                # devuelve el contenido vacío. Se le insiste una vez para que consulte
+                # una tool o diga que no tiene el dato, en vez de dejar al usuario sin nada.
+                ya_insistio_sin_datos = True
+                history.append({"role": "assistant", "content": ""})
+                history.append({
+                    "role": "user",
+                    "content": (
+                        "Tu respuesta llegó vacía. Consulta la tool que corresponda o, si no "
+                        "hay datos, dilo en una frase corta en español. No dejes la respuesta vacía."
+                    ),
+                })
+                continue
+            return (
+                "No logré generar una respuesta para esta pregunta. "
+                "¿Puedes reformularla o darme más detalle?"
+            ), raw_tool_outputs
 
         history.append({
             "role": "assistant",
