@@ -1,0 +1,51 @@
+name: Etapa 2 (preguntas trampa de well-actually)
+
+# Corre las preguntas trampa de well-actually contra este agente real, con el harness de smarty-pants.
+# Se lanza a mano (Actions > "Etapa 2" > Run workflow). Cada pregunta gasta tokens del modelo.
+# HARNESS_TOKEN: token de GitHub de solo lectura para clonar smarty-pants y well-actually (privados).
+on:
+  workflow_dispatch:
+    inputs:
+      filtro:
+        description: "Opcional: solo los casos cuyo id contenga esto (p. ej. F26)"
+        required: false
+        default: ""
+
+jobs:
+  etapa2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: verbose-system
+
+      - uses: actions/checkout@v4
+        with:
+          repository: jsaraviadrago/smarty-pants
+          path: smarty-pants
+          token: ${{ secrets.HARNESS_TOKEN }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: jsaraviadrago/well-actually
+          path: well-actually
+          token: ${{ secrets.HARNESS_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: python -m pip install -r smarty-pants/requirements-etapa2.txt
+
+      - name: Etapa 2
+        working-directory: smarty-pants
+        env:
+          AGENTES: cronista
+          WELL_ACTUALLY: ../well-actually
+          VERBOSE_SYSTEM: ../verbose-system
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          NEO4J_USER: ${{ secrets.NEO4J_USER }}
+          NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+        run: python -m pytest harness/test_etapa2.py -v -rs ${{ inputs.filtro && format('-k {0}', inputs.filtro) || '' }}
