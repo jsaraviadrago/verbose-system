@@ -10,6 +10,8 @@ matching de keywords, sin fallback).
 import re
 
 from groq import Groq
+
+import reloj
 from agents import agent_historiador, agent_estadistico, agent_narrador
 from verificador import verificar_respuesta
 
@@ -36,6 +38,8 @@ _KEYWORDS = {
     "estadistico": [
         "gol", "goles", "goleador", "botín", "botin", "ranking", "final", "finales",
         "premio", "mejor jugador", "mejor arquero", "cuántos", "cuantos", " vs ", "contra",
+        "próximo partido", "proximo partido", "próximos partidos", "proximos partidos",
+        "cuándo juega", "cuando juega", "fixture", "calendario",
     ],
     "narrador": [
         "sorpréndeme", "sorprendeme", "cuéntame algo", "cuentame algo",
@@ -89,5 +93,8 @@ def handle(client: Groq, pregunta: str, messages: list) -> tuple[str, str, list[
     resultados crudos de las tools llamadas, para poder mostrarlos en modo debug."""
     agente = _detectar_por_palabras(pregunta) or _clasificar_con_llm(client, pregunta)
     respuesta, tool_outputs = AGENT_FUNCS[agente](client, messages)
-    respuesta_verificada = verificar_respuesta(respuesta, tool_outputs)
+    # El agente recibe la fecha y hora en su prompt: el verificador la acepta como fuente,
+    # para que "hoy es sábado 21" no salga marcado como cifra sin respaldo.
+    ahora = f"Ahora: {reloj.sello_de_fecha(reloj.ahora_local())} (America/Lima)."
+    respuesta_verificada = verificar_respuesta(respuesta, list(tool_outputs) + [ahora])
     return respuesta_verificada, AGENT_LABELS[agente], tool_outputs
