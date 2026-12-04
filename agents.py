@@ -1,10 +1,14 @@
 import inspect
 import json
+import types
 from groq import Groq
 from graph_tools import TOOL_REGISTRY, TOOL_SCHEMAS
+from verificador import clubes_fuera_del_torneo
 
 MODEL = "openai/gpt-oss-20b"
-MAX_TOKENS = 1000
+# gpt-oss razona antes de responder y ese razonamiento cuenta dentro de max_tokens:
+# con 1000 a veces se quedaba sin espacio y devolvía el contenido vacío.
+MAX_TOKENS = 2000
 MAX_TOOL_ROUNDS = 6
 
 # El ajuar tiene 23 skills en total, pero no todas las ven todos los agentes.
@@ -150,6 +154,60 @@ def _tool_call_to_dict(call) -> dict:
     }
 
 
+def _llamada_reparada(error: Exception, tool_names: list[str], n: int):
+    """
+    gpt-oss a veces pega tokens internos al nombre de la tool
+    ('jugador_amplitud_ediciones<|channel|>commentary') y Groq rechaza la llamada con
+    tool_use_failed, pero devuelve lo que generó en failed_generation. Si al limpiar el
+    nombre queda una tool válida, se arma esa llamada en vez de volver a pedirla.
+    Devuelve un mensaje con la forma del de Groq, o None si no se puede reparar.
+    """
+    body = getattr(error, "body", None)
+    if not isinstance(body, dict):
+        return None
+    detalle = body.get("error", body)
+    if not isinstance(detalle, dict) or detalle.get("code") != "tool_use_failed":
+        return None
+    try:
+        generado = json.loads(detalle.get("failed_generation") or "")
+    except (TypeError, json.JSONDecodeError):
+        return None
+    llamadas = generado if isinstance(generado, list) else [generado]
+    reparadas = []
+    for i, llamada in enumerate(llamadas):
+        if not isinstance(llamada, dict):
+            return None
+        nombre = str(llamada.get("name", "")).split("<|")[0].strip()
+        if nombre not in tool_names:
+            return None
+        argumentos = llamada.get("arguments", llamada.get("parameters", {}))
+        if not isinstance(argumentos, str):
+            argumentos = json.dumps(argumentos or {}, ensure_ascii=False)
+        reparadas.append(types.SimpleNamespace(
+            id=f"reparada_{n}_{i}", type="function",
+            function=types.SimpleNamespace(name=nombre, arguments=argumentos),
+        ))
+    if not reparadas:
+        return None
+    return types.SimpleNamespace(content="", tool_calls=reparadas)
+
+
+def _nota_clubes_fuera(messages: list) -> list[dict]:
+    """Aviso previo cuando la pregunta nombra un club real que no juega la Copa."""
+    pregunta = next((m["content"] for m in reversed(messages) if m.get("role") == "user"), "")
+    fuera = clubes_fuera_del_torneo(str(pregunta))
+    if not fuera:
+        return []
+    return [{
+        "role": "system",
+        "content": (
+            f"Nota previa: {', '.join(fuera)} no participa(n) en la Copa Cambridge College; "
+            "no está(n) en los datos. Si la pregunta es sobre ese club, dilo claramente y no "
+            "inventes partidos, goles ni resultados suyos."
+        ),
+    }]
+
+
 def _run_agent(client: Groq, agent_key: str, messages: list) -> tuple[str, list[str]]:
     """
     Loop de function-calling para un agente. Devuelve (respuesta_final,
@@ -158,12 +216,13 @@ def _run_agent(client: Groq, agent_key: str, messages: list) -> tuple[str, list[
     tool_names = AGENT_TOOLS[agent_key]
     tools = [TOOL_SCHEMAS[name] for name in tool_names]
     system = AGENT_SYSTEM_PROMPTS[agent_key]
-    history = [{"role": "system", "content": system}] + messages
+    history = [{"role": "system", "content": system}] + _nota_clubes_fuera(messages) + messages
     raw_tool_outputs: list[str] = []
     ya_insistio_sin_datos = False
 
-    for _ in range(MAX_TOOL_ROUNDS):
+    for ronda in range(MAX_TOOL_ROUNDS):
         response = None
+        msg = None
         last_error = None
         for intento in range(3):  # gpt-oss a veces filtra tokens internos en el nombre
             try:                  # de la tool (bug conocido de Groq) — reintentar resuelve casi siempre
@@ -177,10 +236,14 @@ def _run_agent(client: Groq, agent_key: str, messages: list) -> tuple[str, list[
                 break
             except Exception as e:
                 last_error = e
-        if response is None:
+                msg = _llamada_reparada(e, tool_names, ronda)
+                if msg is not None:
+                    break
+        if response is None and msg is None:
             return f"❌ Error tras 3 intentos: {last_error}", raw_tool_outputs
 
-        msg = response.choices[0].message
+        if msg is None:
+            msg = response.choices[0].message
         tool_calls = getattr(msg, "tool_calls", None)
 
         if not tool_calls:
