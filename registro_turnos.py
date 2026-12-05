@@ -5,7 +5,7 @@ Cada turno guarda la pregunta, la respuesta cruda del modelo, la respuesta ya
 verificada y las salidas de las tools. Sirve para armar controles con respuestas
 reales en well-actually (bloqueo B1).
 
-- Los turnos de producción se borran a los 2 días con un job de pg_cron en
+- Los turnos de producción se borran al mes con un job de pg_cron en
   Supabase (pueden traer datos personales: F38). Los del harness se conservan.
 - Si faltan credenciales, no registra nada. Si Supabase falla, lo anota en el log
   y sigue: el registro nunca debe romper una respuesta al usuario.

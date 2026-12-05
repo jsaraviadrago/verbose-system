@@ -28,3 +28,11 @@ select cron.schedule(
   '17 * * * *',
   $$delete from public.turnos_agente where origen = 'produccion' and created_at < now() - interval '2 days'$$
 );
+
+-- 2026-12-05 (migración turnos_agente_retencion_1_mes): el plazo pasa de 2 días a 1 mes.
+select cron.unschedule('borrar_turnos_produccion_2_dias');
+select cron.schedule(
+  'borrar_turnos_produccion_1_mes',
+  '17 * * * *',
+  $$delete from public.turnos_agente where origen = 'produccion' and created_at < now() - interval '1 month'$$
+);
