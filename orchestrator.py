@@ -14,6 +14,8 @@ from groq import Groq
 import reloj
 from agents import agent_historiador, agent_estadistico, agent_narrador
 from verificador import verificar_respuesta
+from registro_turnos import registrar_turno
+from agents import MODEL as MODEL_AGENTES
 
 MODEL = "openai/gpt-oss-20b"
 
@@ -88,13 +90,25 @@ Responde ÚNICAMENTE con una de esas tres palabras, nada más."""
     return "estadistico"  # default razonable: la mayoría de preguntas CLC son numéricas
 
 
-def handle(client: Groq, pregunta: str, messages: list) -> tuple[str, str, list[str]]:
+def handle(
+    client: Groq, pregunta: str, messages: list, conversacion_id: str | None = None
+) -> tuple[str, str, list[str]]:
     """Punto de entrada único (reemplaza a router.route). Devuelve también los
-    resultados crudos de las tools llamadas, para poder mostrarlos en modo debug."""
+    resultados crudos de las tools llamadas, para poder mostrarlos en modo debug.
+    Registra el turno en Supabase si hay credenciales (ver registro_turnos.py)."""
     agente = _detectar_por_palabras(pregunta) or _clasificar_con_llm(client, pregunta)
     respuesta, tool_outputs = AGENT_FUNCS[agente](client, messages)
     # El agente recibe la fecha y hora en su prompt: el verificador la acepta como fuente,
     # para que "hoy es sábado 21" no salga marcado como cifra sin respaldo.
     ahora = f"Ahora: {reloj.sello_de_fecha(reloj.ahora_local())} (America/Lima)."
     respuesta_verificada = verificar_respuesta(respuesta, list(tool_outputs) + [ahora])
+    registrar_turno(
+        pregunta=pregunta,
+        respuesta=respuesta,
+        respuesta_verificada=respuesta_verificada,
+        tool_outputs=tool_outputs,
+        subagente=agente,
+        conversacion_id=conversacion_id,
+        modelo=MODEL_AGENTES,
+    )
     return respuesta_verificada, AGENT_LABELS[agente], tool_outputs

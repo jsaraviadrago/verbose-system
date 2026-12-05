@@ -1,3 +1,4 @@
+import uuid
 import streamlit as st
 from groq import Groq
 from orchestrator import handle
@@ -62,6 +63,8 @@ def show_assistant():
     if session_key not in st.session_state:
         st.session_state[session_key] = []
     messages = st.session_state[session_key]
+    if "conversacion_id" not in st.session_state:
+        st.session_state["conversacion_id"] = uuid.uuid4().hex
 
     for msg in messages:
         with st.chat_message(msg["role"]):
@@ -77,7 +80,7 @@ def show_assistant():
         with st.chat_message("assistant"):
             with st.spinner("Consultando el grafo..."):
                 history = _construir_historial_podado(messages)
-                answer, agent_used, tool_outputs = handle(client, prompt, history)
+                answer, agent_used, tool_outputs = handle(client, prompt, history, st.session_state["conversacion_id"])
 
             st.caption(agent_used)
             st.markdown(answer)
@@ -92,4 +95,5 @@ def show_assistant():
     if messages:
         if st.button("🗑️ Limpiar conversación"):
             st.session_state[session_key] = []
+            st.session_state["conversacion_id"] = uuid.uuid4().hex
             st.rerun()
