@@ -93,8 +93,10 @@ MERGE (a)-[:USED_NAME]->(b);
 
 LOAD CSV WITH HEADERS FROM '<BASE_URL>/relationships/player_scored_in_edition.csv' AS row
 MATCH (a:Player {id: row.`:START_ID`}), (b:Edition {id: row.`:END_ID`})
-MERGE (a)-[r:SCORED_IN]->(b)
-SET r.goals = toInteger(row.GOALS), r.teamId = row.TEAM_ID, r.confidence = row.IDENTITY_CONFIDENCE;
+// teamId va en la clave: un jugador puede anotar para dos equipos en la misma edición (18 casos).
+// Sin ella el MERGE deja una sola relación y se pierden los goles del otro equipo.
+MERGE (a)-[r:SCORED_IN {teamId: row.TEAM_ID}]->(b)
+SET r.goals = toInteger(row.GOALS), r.confidence = row.IDENTITY_CONFIDENCE;
 
 LOAD CSV WITH HEADERS FROM '<BASE_URL>/relationships/player_carded_in_match.csv' AS row
 MATCH (a:Player {id: row.`:START_ID`}), (b:Match {id: row.`:END_ID`})
