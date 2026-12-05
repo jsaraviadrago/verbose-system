@@ -882,3 +882,97 @@ def historial_entre_equipos(equipo1: str, equipo2: str) -> str:
     lineas.append("REGLA: Cada partido de arriba es independiente. NUNCA inventes un marcador "
                    "combinando goles de dos filas distintas, aunque sean la misma edición.")
     return "\n".join(lineas)
+
+
+def _norm_edicion(texto: str) -> str:
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(texto or "").lower())
+    return " ".join("".join(c for c in t if not unicodedata.combining(c)).replace("_", " ").split())
+
+
+def resolver_edicion(edicion: str) -> tuple[str | None, str | None, list[str]]:
+    """'Apertura 2024', 'apertura 2024', 'ed_2024_apertura' -> (id, nombre, opciones si es ambiguo)."""
+    filas = q("MATCH (e:Edition) RETURN e.id AS id, e.name AS nombre ORDER BY e.id")
+    buscado = _norm_edicion(edicion)
+    for f in filas:
+        if buscado in (_norm_edicion(f["nombre"]), _norm_edicion(f["id"])):
+            return f["id"], f["nombre"], []
+    candidatos = [f for f in filas if all(tok in _norm_edicion(f["nombre"]) for tok in buscado.split())]
+    if len(candidatos) == 1:
+        return candidatos[0]["id"], candidatos[0]["nombre"], []
+    return None, None, [f["nombre"] for f in (candidatos or filas)]
+
+
+def _edicion_no_encontrada(edicion: str, opciones: list[str]) -> str:
+    return (
+        f"No encontré la edición '{edicion}' en el grafo histórico. Ediciones disponibles: "
+        f"{', '.join(opciones)}. Si preguntan por otra temporada, di que no tienes datos de ella."
+    )
+
+
+def goles_equipo_edicion(equipo: str, edicion: str) -> str:
+    """Goles a favor y partidos jugados de un equipo en una edición (todas las fases)."""
+    equipo_id, nombre_equipo, opciones = resolver_equipo(equipo)
+    if equipo_id is None:
+        if not opciones:
+            return f"No se encontró al equipo '{equipo}' en el grafo histórico."
+        return (f"Hay {len(opciones)} equipos que coinciden con '{equipo}': {', '.join(opciones)}. "
+                "Pregúntale al usuario a cuál se refiere.")
+    edicion_id, nombre_edicion, ediciones = resolver_edicion(edicion)
+    if edicion_id is None:
+        return _edicion_no_encontrada(edicion, ediciones)
+    fila = q(
+        """
+        MATCH (t:Team {id: $tid})-[r:PLAYED_MATCH]->(m:Match)-[:IN_EDITION]->(:Edition {id: $eid})
+        RETURN count(m) AS partidos, sum(r.goals) AS goles
+        """,
+        {"tid": equipo_id, "eid": edicion_id},
+    )
+    partidos = int(fila[0]["partidos"]) if fila else 0
+    if not partidos:
+        return f"{nombre_equipo} no jugó partidos en el {nombre_edicion} según el grafo."
+    goles = int(fila[0]["goles"] or 0)
+    return (
+        f"{nombre_equipo} en el {nombre_edicion}: {goles} goles a favor en {partidos} partidos jugados "
+        "(todas las fases). REGLA: reporta estas cifras tal cual; no las recalcules."
+    )
+
+
+def goleador_edicion(edicion: str, n: int = 5) -> str:
+    """Ranking de goleadores de una edición: total del jugador en la edición, con su desglose por equipo."""
+    edicion_id, nombre_edicion, ediciones = resolver_edicion(edicion)
+    if edicion_id is None:
+        return _edicion_no_encontrada(edicion, ediciones)
+    filas = q(
+        """
+        MATCH (p:Player)-[r:SCORED_IN]->(:Edition {id: $eid})
+        MATCH (t:Team {id: r.teamId})
+        RETURN p.id AS id, p.name AS jugador, t.name AS equipo, r.goals AS goles, r.confidence AS confianza
+        """,
+        {"eid": edicion_id},
+    )
+    if not filas:
+        return f"No hay goles registrados en el {nombre_edicion}."
+    por_jugador: dict[str, dict] = {}
+    for f in filas:
+        j = por_jugador.setdefault(f["id"], {"jugador": f["jugador"], "total": 0, "equipos": [], "dudoso": False})
+        j["total"] += int(f["goles"] or 0)
+        j["equipos"].append((f["equipo"], int(f["goles"] or 0)))
+        j["dudoso"] = j["dudoso"] or _es_dudoso(f.get("confianza"))
+    ranking = sorted(por_jugador.values(), key=lambda j: -j["total"])
+    maximo = ranking[0]["total"]
+    lideres = [j for j in ranking if j["total"] == maximo]
+    lineas = [f"Goleadores del {nombre_edicion} (total del jugador en la edición, ya calculado):"]
+    for j in ranking[: max(n, len(lideres))]:
+        desglose = ", ".join(f"{e} {g}" for e, g in j["equipos"])
+        extra = f" — por equipo: {desglose}" if len(j["equipos"]) > 1 else f" ({j['equipos'][0][0]})"
+        lineas.append(f"  - {j['jugador']}: {j['total']} goles{extra}" + (f" ({_DUDOSO})" if j["dudoso"] else ""))
+    if len(lideres) > 1:
+        lineas.append(f"Empate en el primer lugar con {maximo} goles: {', '.join(j['jugador'] for j in lideres)}.")
+    lineas.append(
+        "REGLA: el total ya viene calculado por la tool; repórtalo tal cual y, si el jugador anotó por "
+        "más de un equipo, da también el desglose. No calcules nada tú."
+    )
+    if any(j["dudoso"] for j in ranking[:n]):
+        lineas.append(_REGLA_DUDOSO)
+    return "\n".join(lineas)
