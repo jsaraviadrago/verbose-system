@@ -168,9 +168,9 @@ pl_0189,ed_2025_apertura,team_0012,5,MEDIUM
 pl_0189,ed_2025_clausura,team_0012,1,MEDIUM
 pl_0194,ed_2025_apertura,team_0006,1,MEDIUM
 pl_0211,ed_2025_clausura,team_0004,1,HIGH
-pl_0214,ed_2025_clausura,team_0006,1,HIGH
-pl_0214,ed_2024_apertura,team_0011,1,HIGH
-pl_0214,ed_2025_apertura,team_0011,1,HIGH
+pl_0111,ed_2025_clausura,team_0006,1,HIGH
+pl_0111,ed_2024_apertura,team_0011,1,HIGH
+pl_0111,ed_2025_apertura,team_0011,1,HIGH
 pl_0220,ed_2024_apertura,team_0004,1,HIGH
 pl_0227,ed_2024_clausura,team_0002,1,HIGH
 pl_0227,ed_2025_clausura,team_0002,1,HIGH

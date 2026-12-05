@@ -59,7 +59,7 @@ pl_0057,Manuel Pino Gilardi,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 mast
 pl_0058,Roberto Duffo,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0059,Ivan Juarez Alarcon,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0060,Rafael Benavides,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0061,Luis Miguel Milla,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
+pl_0061,Luis Miguel Milla Vera,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0062,Daniel Salazar,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0063,Mariano Leon,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0064,Jeronimo Castagnetto,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
@@ -69,7 +69,7 @@ pl_0067,Stanislav Bezzubikoff,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 ma
 pl_0068,German Merino,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0069,Joaquin Llosa,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0070,Aldo Roa,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0071,Rodolfo Vlaverde,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
+pl_0071,Rodolfo Valverde,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0072,Andrew Yep,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0073,Diego Prada,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0074,Jorge Leon,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
@@ -80,7 +80,7 @@ pl_0078,Jose Alonso Vasquez Ortiz,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/202
 pl_0079,Jose Antonio Cacho Souza,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0080,Cesar Caparo,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0081,Erik Sanchez,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0082,Pablo Tabini,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
+pl_0082,Pablo Eduardo Tabini Cacho Sousa,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0083,Nicolas Buckley,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0084,Giorfi Perez Palma,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0085,Arnold Inti Perez - Aleman,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
@@ -116,7 +116,7 @@ pl_0114,Alejandro Borasino,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 maste
 pl_0115,Neil Arredondo,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0116,Cesar Eduardo Castañeda Castañeda,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0117,Gonzalo Casapia,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0118,Vasco Cilloniz,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
+pl_0118,Vasco Cilloniz Gonzales Daly,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0119,Luis Miguel Quispe Navarro,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0120,Alex Baertl,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0121,Bruce Mongrut,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
@@ -140,7 +140,6 @@ pl_0138,Jorge Nuñez,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master iden
 pl_0139,Carlos Francia,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0140,Fernando Balarin,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0141,Nicolas Corbetto Bellido,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0142,Nicolas Corbetto,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0143,Alejandro Zagazeta,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0144,Bruno Monteverde,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0145,Alvaro Del Castillo Miranda,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
@@ -211,18 +210,10 @@ pl_0209,Diego Saavedra,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master id
 pl_0210,Aldo Federeci,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0211,Genaro Delgado,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0212,Luiggi De Marzo Gagliardi,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0213,Patrick Searles,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0214,Rafael Noriega,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0215,Dante Vasquez,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0216,Joel Alfaro,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0217,Cali Luchessi,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0218,Benjamin Arrospide,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0219,Alonso Seguin,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0220,Jean Paul Leon,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0221,Martin Echevarria,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0222,Pablo Eduardo Tabini Cacho Sousa,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0223,Vasco Cilloniz Gonzales Daly,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0224,Luis Miguel Milla Vera,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0225,Jose Garcia,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0226,Jose Garcia Linares,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0227,Alvaro Galarreta,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
@@ -231,7 +222,6 @@ pl_0229,Giorfi Perez-Palma Kleimam,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/20
 pl_0230,Jhony Ramirez,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0231,Edinsson Valdez,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0232,Luis Olcese,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0233,Rodolfo,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0236,Teodo Gonzalez,HISTORICAL_PERMANENT,HISTORICAL_USER_ACCEPTED,MEDIUM,Permanent historical PLAYER_ID retained because no unequivocal master identity was confirmed; merge only if future evidence supports it
 pl_0238,Arturo Aza,HISTORICAL_PERMANENT,HISTORICAL_USER_ACCEPTED,MEDIUM,Permanent historical PLAYER_ID retained because no unequivocal master identity was confirmed; merge only if future evidence supports it
 pl_0239,Miguel Ruiz,HISTORICAL_PERMANENT,HISTORICAL_USER_ACCEPTED,MEDIUM,Permanent historical PLAYER_ID retained because no unequivocal master identity was confirmed; merge only if future evidence supports it
