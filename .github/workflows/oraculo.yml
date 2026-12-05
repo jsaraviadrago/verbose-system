@@ -1,0 +1,96 @@
+name: Oráculo (ground truth desde los datos)
+
+# Dos modos, lanzados a mano:
+#   generar  lee Aura (solo lectura, sin Groq) y compara con Data/ y neo4j_export/: casos con
+#            consenso (ground truth) y discrepancias entre fuentes (bugs de datos).
+#   evaluar  hace una muestra de esas preguntas al cronista real y reporta acierto y error con
+#            intervalos de confianza. Gasta tokens de Groq: ajusta "n" al presupuesto del día.
+# HARNESS_TOKEN: token de GitHub de solo lectura para clonar smarty-pants y well-actually.
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "generar (Aura, sin Groq) o evaluar (cronista, gasta tokens)"
+        type: choice
+        options: [generar, evaluar]
+        default: generar
+      n:
+        description: "evaluar: preguntas en la muestra (estratificada por plantilla)"
+        required: false
+        default: "25"
+      semilla:
+        description: "evaluar: semilla de la muestra"
+        required: false
+        default: "1"
+      rama_casos:
+        description: "Rama de well-actually"
+        required: false
+        default: "main"
+      rama_harness:
+        description: "Rama de smarty-pants"
+        required: false
+        default: "main"
+
+concurrency:
+  group: oraculo-cronista
+  cancel-in-progress: false
+
+jobs:
+  oraculo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: verbose-system
+
+      - uses: actions/checkout@v4
+        with:
+          repository: jsaraviadrago/well-actually
+          ref: ${{ inputs.rama_casos || 'main' }}
+          path: well-actually
+          token: ${{ secrets.HARNESS_TOKEN }}
+
+      - uses: actions/checkout@v4
+        if: inputs.modo == 'evaluar'
+        with:
+          repository: jsaraviadrago/smarty-pants
+          ref: ${{ inputs.rama_harness || 'main' }}
+          path: smarty-pants
+          token: ${{ secrets.HARNESS_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generar desde crudo, export y Aura
+        if: inputs.modo == 'generar'
+        working-directory: well-actually
+        env:
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          NEO4J_USER: ${{ secrets.NEO4J_USER }}
+          NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+        run: |
+          python -m pip install -q pyyaml neo4j
+          python -m well_actually.oraculo.generar --verbose ../verbose-system --grafo --salida ../salida | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Evaluar el cronista
+        if: inputs.modo == 'evaluar'
+        working-directory: smarty-pants
+        env:
+          WELL_ACTUALLY: ../well-actually
+          VERBOSE_SYSTEM: ../verbose-system
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          NEO4J_USER: ${{ secrets.NEO4J_USER }}
+          NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+        run: |
+          python -m pip install -q -r requirements-etapa2.txt
+          python harness/oraculo.py --agente cronista --n "${{ inputs.n }}" --semilla "${{ inputs.semilla }}" --salida ../salida
+          cat ../salida/informe.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oraculo-${{ inputs.modo }}
+          path: salida/
+          retention-days: 30
