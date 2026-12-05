@@ -15,6 +15,7 @@ from graph_skills import (
     jugador_amplitud_ediciones, equipo_mayor_variedad_rivales, equipo_mayor_variedad_goleadores,
 )
 from wiki import get_wiki
+from fixture_service import proximos_partidos
 
 
 def consultar_wiki() -> str:
@@ -23,6 +24,7 @@ def consultar_wiki() -> str:
 
 # Nombre de tool → función Python real que se ejecuta
 TOOL_REGISTRY = {
+    "proximos_partidos": proximos_partidos,
     "buscar_jugador": buscar_jugador,
     "buscar_equipo": buscar_equipo,
     "buscar_partido": buscar_partido,
@@ -53,6 +55,23 @@ TOOL_REGISTRY = {
 
 # Esquemas estilo OpenAI/Groq function-calling
 TOOL_SCHEMAS = {
+    "proximos_partidos": {
+        "type": "function",
+        "function": {
+            "name": "proximos_partidos",
+            "description": (
+                "Próximos partidos del torneo EN CURSO (Clausura 2026) según el calendario y la "
+                "hora actual de Lima: fecha, hora, fase y equipos. Los que ya empezaron no salen. "
+                "Úsala para '¿cuál es el próximo partido?', '¿cuándo juega X?' o '¿qué partidos hay hoy?'."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "n": {"type": "integer", "description": "Cuántos partidos devolver (por defecto 5)"},
+                },
+            },
+        },
+    },
     "buscar_jugador": {
         "type": "function",
         "function": {

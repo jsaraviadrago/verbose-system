@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import os
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
+
+import reloj
 
 DEFAULT_FIXTURE_PATH = (
     Path(__file__).resolve().parent
@@ -88,3 +92,35 @@ def get_pending_fixture(
             "EQUIPO_2": "Equipo 2",
         }
     )
+
+
+def proximos_partidos(n: int = 5) -> str:
+    """
+    Tool del cronista: los próximos partidos del torneo en curso según el calendario
+    (fixture_schedule.csv) y la hora actual de Lima. Un partido cuya hora de inicio ya
+    pasó no cuenta como próximo, aunque sea de hoy (F32). FIXTURE_SCHEDULE permite
+    usar otro calendario (lo usa el harness con un fixture de prueba).
+    """
+    ruta = Path(os.environ.get("FIXTURE_SCHEDULE") or DEFAULT_FIXTURE_PATH)
+    fixture = pd.read_csv(ruta, dtype=str).fillna("")
+    ahora = reloj.ahora_local()
+    filas = []
+    for f in fixture.to_dict("records"):
+        inicio = datetime.fromisoformat(f"{f['FECHA']} {f['HORA'] or '00:00'}").replace(tzinfo=reloj.ZONA)
+        if inicio > ahora:
+            filas.append((inicio, f))
+    filas.sort(key=lambda x: x[0])
+    encabezado = f"Ahora: {reloj.sello_de_fecha(ahora)} (America/Lima)."
+    if not filas:
+        return encabezado + " No quedan partidos por jugar en el calendario del torneo en curso."
+    lineas = [encabezado, f"Próximos partidos del torneo en curso (calendario, {min(n, len(filas))} de {len(filas)} pendientes):"]
+    for inicio, f in filas[:n]:
+        e1 = f["EQUIPO_1"] or "Por definir"
+        e2 = f["EQUIPO_2"] or "Por definir"
+        lineas.append(f"  {reloj.sello_de_fecha(inicio)} — {f['FASE']}: {e1} vs {e2}")
+    lineas.append("")
+    lineas.append(
+        "REGLA: Los partidos cuya hora ya pasó no están en esta lista: no los presentes como "
+        "próximos. Es el calendario, no resultados: no inventes marcadores ni posiciones."
+    )
+    return "\n".join(lineas)

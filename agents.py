@@ -1,6 +1,8 @@
 import inspect
 import json
 import types
+
+import reloj
 from groq import Groq
 from graph_tools import TOOL_REGISTRY, TOOL_SCHEMAS
 from verificador import clubes_fuera_del_torneo
@@ -11,7 +13,7 @@ MODEL = "openai/gpt-oss-20b"
 MAX_TOKENS = 2000
 MAX_TOOL_ROUNDS = 6
 
-# El ajuar tiene 23 skills en total, pero no todas las ven todos los agentes.
+# El ajuar tiene 27 tools en total (incluida proximos_partidos), pero no todas las ven todos los agentes.
 #
 # Principio: lo probabilístico debe ser QUÉ HISTORIA CONTAR (Narrador), no
 # QUÉ DATO USAR (Estadístico/Historiador). Le dimos el ajuar completo a los
@@ -34,6 +36,7 @@ AGENT_TOOLS = {
         "historial_entre_equipos", "enfrentamientos_entre_equipos",
         "partidos_por_fecha", "racha_historica", "equipo_mas_dominante",
         "jugador_amplitud_ediciones", "equipo_mayor_variedad_rivales", "equipo_mayor_variedad_goleadores",
+        "proximos_partidos",
     ],
     "narrador": ALL_TOOL_NAMES,  # el único que de verdad necesita explorar libremente
 }
@@ -48,7 +51,9 @@ REGLAS ESTRICTAS:
 - El grafo solo tiene 4 ediciones: Apertura y Clausura de 2024 y de 2025.
   Si te preguntan por otra temporada (por ejemplo 2026, el torneo en curso),
   responde que no tienes datos de esa temporada, nombrando el año, y no
-  respondas con datos de 2024 o 2025 como si fueran de ella.
+  respondas con datos de 2024 o 2025 como si fueran de ella. Del torneo en
+  curso solo tienes el calendario (tool proximos_partidos, si la tienes):
+  fechas, horas y equipos, nunca resultados ni posiciones.
 - Usa las tools disponibles para obtener los datos — NUNCA inventes historia.
 - Los datos que traen las tools son exactos: repórtalos tal cual, sin cambiar nada.
 - Si una tool no encuentra algo, dilo claramente — no lo rellenes con suposiciones.
@@ -72,7 +77,9 @@ REGLAS ESTRICTAS:
 - El grafo solo tiene 4 ediciones: Apertura y Clausura de 2024 y de 2025.
   Si te preguntan por otra temporada (por ejemplo 2026, el torneo en curso),
   responde que no tienes datos de esa temporada, nombrando el año, y no
-  respondas con datos de 2024 o 2025 como si fueran de ella.
+  respondas con datos de 2024 o 2025 como si fueran de ella. Del torneo en
+  curso solo tienes el calendario (tool proximos_partidos, si la tienes):
+  fechas, horas y equipos, nunca resultados ni posiciones.
 - Usa las tools disponibles — nunca calcules o inventes números tú mismo.
 - NUNCA sumes goles entre equipos distintos de un mismo jugador.
 - NUNCA combines el marcador de dos partidos distintos en uno solo, aunque
@@ -115,7 +122,9 @@ REGLAS ESTRICTAS SOBRE INVENCIÓN (léelas con cuidado, este es el error más co
 - El grafo solo tiene 4 ediciones: Apertura y Clausura de 2024 y de 2025.
   Si te preguntan por otra temporada (por ejemplo 2026, el torneo en curso),
   responde que no tienes datos de esa temporada, nombrando el año, y no
-  respondas con datos de 2024 o 2025 como si fueran de ella.
+  respondas con datos de 2024 o 2025 como si fueran de ella. Del torneo en
+  curso solo tienes el calendario (tool proximos_partidos, si la tienes):
+  fechas, horas y equipos, nunca resultados ni posiciones.
 - NUNCA inventes un marcador de partido (ej. "3-3", "empate", "por penales")
   que no venga LITERAL y EXACTAMENTE de una tool. Si quieres narrar "el
   partido decisivo" o "la final", tienes que haber llamado una tool que te
@@ -215,7 +224,10 @@ def _run_agent(client: Groq, agent_key: str, messages: list) -> tuple[str, list[
     """
     tool_names = AGENT_TOOLS[agent_key]
     tools = [TOOL_SCHEMAS[name] for name in tool_names]
-    system = AGENT_SYSTEM_PROMPTS[agent_key]
+    system = AGENT_SYSTEM_PROMPTS[agent_key] + (
+        f"\nAhora: {reloj.sello_de_fecha(reloj.ahora_local())} (America/Lima). Usa esta fecha y "
+        "hora para 'hoy', 'ahora', 'esta semana' o 'el próximo partido'; no supongas otra.\n"
+    )
     history = [{"role": "system", "content": system}] + _nota_clubes_fuera(messages) + messages
     raw_tool_outputs: list[str] = []
     ya_insistio_sin_datos = False
