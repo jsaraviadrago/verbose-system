@@ -73,7 +73,7 @@ match_ed_2025_apertura_f05_p018,5,18,,1,9:50,4.0,2.0,G,P,team_0001,REGULAR_TIME,
 match_ed_2025_apertura_f05_p019,5,19,,2,8:50,3.0,0.0,G,P,team_0012,REGULAR_TIME,OK,Partidos_apertura_2025_CLC_1.csv
 match_ed_2025_apertura_f05_p020,5,20,,2,9:50,1.0,2.0,P,G,team_0005,REGULAR_TIME,OK,Partidos_apertura_2025_CLC_1.csv
 match_ed_2025_apertura_f06_p021,6,21,,1,8:50,5.0,2.0,G,P,team_0006,REGULAR_TIME,OK,Partidos_apertura_2025_CLC_1.csv
-match_ed_2025_apertura_f06_p022,6,22,,1,9:50,4.0,2.0,G,P,team_0012,REGULAR_TIME,OK,Partidos_apertura_2025_CLC_1.csv
+match_ed_2025_apertura_f06_p022,6,22,,1,9:50,1.0,1.0,G,P,team_0012,PENALTIES,OK,Partidos_apertura_2025_CLC_1.csv
 match_ed_2025_apertura_f06_p023,6,23,,2,8:50,4.0,1.0,G,P,team_0001,REGULAR_TIME,OK,Partidos_apertura_2025_CLC_1.csv
 match_ed_2025_apertura_f06_p024,6,24,,2,9:50,2.0,0.0,G,P,team_0005,REGULAR_TIME,OK,Partidos_apertura_2025_CLC_1.csv
 match_ed_2025_apertura_f07_p025,7,25,,1,8:50,0.0,3.0,P,G,team_0005,REGULAR_TIME,OK,Partidos_apertura_2025_CLC_1.csv
