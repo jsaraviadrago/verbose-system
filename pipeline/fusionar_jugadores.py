@@ -40,9 +40,6 @@ FUSIONES = [
     ("pl_0187", "pl_0218", "Benjamin Arrospide Benavides"),
     ("pl_0190", "pl_0215", "Dante Vasquez Schwarz"),
     ("pl_0084", "pl_0229", "Giorfi Perez-Palma Kleimam"),  # confirmado el 2026-12-06
-    # "Pepe" (tarjeta con Manchester City, Apertura 2025): el dueño cree que es Jose Antonio Soto,
-    # que en el padrón 2025 está en Manchester City (Reception). "Pepe P" (pl_0255) es otra persona.
-    ("pl_0180", "pl_0271", "Jose Antonio Soto"),
 ]
 
 # Archivo de relación -> columnas que forman su clave en el loader (además de :START_ID).
