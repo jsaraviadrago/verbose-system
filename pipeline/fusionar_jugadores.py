@@ -39,6 +39,7 @@ FUSIONES = [
     ("pl_0141", "pl_0142", "Nicolas Corbetto Bellido"),
     ("pl_0187", "pl_0218", "Benjamin Arrospide Benavides"),
     ("pl_0190", "pl_0215", "Dante Vasquez Schwarz"),
+    ("pl_0084", "pl_0229", "Giorfi Perez-Palma Kleimam"),  # confirmado el 2026-12-06
 ]
 
 # Archivo de relación -> columnas que forman su clave en el loader (además de :START_ID).

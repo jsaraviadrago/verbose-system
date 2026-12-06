@@ -71,7 +71,7 @@ PREMIOS = [
 # Decisiones de identidad: (nombre en la hoja, equipo) -> player_id | "nuevo" | "excluir".
 # Equipo None vale para cualquier equipo.
 IDENTIDAD: dict[tuple[str, str | None], str] = {
-    ("Jose Camilo Moreno", None): "pl_0171",   # "Camilo Moreno" en el padrón 2026 (Milan)
+    ("Jose Camilo Moreno", None): "pl_0171",   # "Camilo Moreno" del padrón 2026; confirmado el 2026-12-06
     ("Autogol Milan", None): "excluir",        # gol en contra: cuenta para Milan, no es un jugador
     ("Diego Balarezo", None): "nuevo",
     ("Julio Pflucker", None): "nuevo",
@@ -80,7 +80,10 @@ IDENTIDAD: dict[tuple[str, str | None], str] = {
     ("Rodolfo Siles", None): "nuevo",
     ("Erik Monge", None): "nuevo",
     ("Juan Carlos Titinger", None): "nuevo",
-    # Sin decidir (nombre incompleto): "Jean" (Juventus), "Gala" (Chelsea), "Pach" (Milan).
+    # Nombres incompletos, confirmados por el dueño el 2026-12-06:
+    ("Jean", "Juventus"): "pl_0220",          # Jean Paul Leon
+    ("Gala", "Chelsea"): "pl_0227",           # Alvaro Galarreta
+    ("Pach", "Milan"): "pl_0029",             # Francisco Pardo
 }
 
 K = pg.normalize_player_key
