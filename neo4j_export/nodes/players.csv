@@ -82,7 +82,7 @@ pl_0080,Cesar Caparo,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master iden
 pl_0081,Erik Sanchez,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0082,Pablo Eduardo Tabini Cacho Sousa,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0083,Nicolas Buckley,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0084,Giorfi Perez Palma,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
+pl_0084,Giorfi Perez-Palma Kleimam,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0085,Arnold Inti Perez - Aleman,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0086,Fernando Ortiz De Zevallos Malaga,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0087,Pedro Pulgar,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
@@ -218,7 +218,6 @@ pl_0225,Jose Garcia,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master ident
 pl_0226,Jose Garcia Linares,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0227,Alvaro Galarreta,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0228,Francisco Vilca,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
-pl_0229,Giorfi Perez-Palma Kleimam,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0230,Jhony Ramirez,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0231,Edinsson Valdez,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
 pl_0232,Luis Olcese,CONFIRMED,PADRON_MASTER,HIGH,Existing 2025/2026 master identity
@@ -240,5 +239,11 @@ pl_0263,Ivan Suarez,HISTORICAL_PERMANENT,HISTORICAL_USER_ACCEPTED,MEDIUM,Permane
 pl_0267,Rafael Urteaga,HISTORICAL_PERMANENT,HISTORICAL_USER_ACCEPTED,MEDIUM,Permanent historical PLAYER_ID retained because no unequivocal master identity was confirmed; merge only if future evidence supports it
 pl_0269,Rafael Olcese,HISTORICAL_PERMANENT,HISTORICAL_USER_ACCEPTED,MEDIUM,Permanent historical PLAYER_ID retained because no unequivocal master identity was confirmed; merge only if future evidence supports it
 pl_0270,Fernando Valenzuela,HISTORICAL_PERMANENT,HISTORICAL_USER_ACCEPTED,MEDIUM,Permanent historical PLAYER_ID retained because no unequivocal master identity was confirmed; merge only if future evidence supports it
-pl_0271,Pepe,HISTORICAL_PERMANENT,HISTORICAL_USER_ACCEPTED,MEDIUM,Permanent historical PLAYER_ID retained because no unequivocal master identity was confirmed; merge only if future evidence supports it
 pl_0275,Diego Titaje,HISTORICAL_PERMANENT,HISTORICAL_USER_ACCEPTED,MEDIUM,Permanent historical PLAYER_ID retained because no unequivocal master identity was confirmed; merge only if future evidence supports it
+pl_0276,Diego Balarezo,NEW_2026,SHEET_2026,MEDIUM,Aparece por primera vez en 2026
+pl_0277,Julio Pflucker,NEW_2026,SHEET_2026,MEDIUM,Aparece por primera vez en 2026
+pl_0278,Diego Hanza,NEW_2026,SHEET_2026,MEDIUM,Aparece por primera vez en 2026
+pl_0279,Eduardo Darcourt,NEW_2026,SHEET_2026,MEDIUM,Aparece por primera vez en 2026
+pl_0280,Rodolfo Siles,NEW_2026,SHEET_2026,MEDIUM,Aparece por primera vez en 2026
+pl_0281,Erik Monge,NEW_2026,SHEET_2026,MEDIUM,Aparece por primera vez en 2026
+pl_0282,Juan Carlos Titinger,NEW_2026,SHEET_2026,MEDIUM,Aparece por primera vez en 2026
