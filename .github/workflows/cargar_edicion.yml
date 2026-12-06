@@ -1,0 +1,36 @@
+name: Cargar una edición en Aura
+
+# Carga en Aura una edición de neo4j_export/ (pipeline/cargar_edicion.py), sin tocar las demás.
+# La edición se arma antes con pipeline/exportar_edicion_2026.py y se revisa en un PR.
+# Sin "aplicar" solo cuenta lo que cargaría. Es idempotente: todo es MERGE.
+on:
+  workflow_dispatch:
+    inputs:
+      edicion:
+        description: "Id de la edición en neo4j_export/nodes/editions.csv"
+        default: ed_2026_anual
+      aplicar:
+        description: "Escribir en Aura (sin marcar: simulación)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: aura-escritura
+  cancel-in-progress: false
+
+jobs:
+  cargar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q neo4j
+      - name: Cargar edición
+        env:
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          NEO4J_USER: ${{ secrets.NEO4J_USER }}
+          NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+          EDICION: ${{ inputs.edicion }}
+        run: python pipeline/cargar_edicion.py "$EDICION" ${{ inputs.aplicar && '--aplicar' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,5 +1,5 @@
 // ============================================================
-// CLC Historico 2024-2025 -> Neo4j AuraDB
+// CLC Historico 2024-2026 -> Neo4j AuraDB
 // Sube esta carpeta a GitHub (raw URLs) o usa el Data Importer
 // de Aura y apunta cada bloque a su CSV correspondiente.
 // Reemplaza <BASE_URL> por tu URL raw de GitHub, ej:
@@ -49,7 +49,9 @@ SET n.fecha = toInteger(row.FECHA), n.partido = row.PARTIDO, n.specialName = row
     n.goalsTeam1 = toFloat(row.GOALS_TEAM_1), n.goalsTeam2 = toFloat(row.GOALS_TEAM_2),
     n.resultTeam1 = row.RESULT_TEAM_1, n.resultTeam2 = row.RESULT_TEAM_2,
     n.winnerTeamId = row.WINNER_TEAM_ID, n.resolutionMethod = row.RESOLUTION_METHOD,
-    n.dataQualityStatus = row.DATA_QUALITY_STATUS, n.sourceFile = row.SOURCE_FILE;
+    n.dataQualityStatus = row.DATA_QUALITY_STATUS, n.sourceFile = row.SOURCE_FILE,
+    // Solo los partidos definidos por penales con la tanda registrada (desde 2026).
+    n.penaltiesTeam1 = toInteger(row.PENALTIES_TEAM_1), n.penaltiesTeam2 = toInteger(row.PENALTIES_TEAM_2);
 
 LOAD CSV WITH HEADERS FROM '<BASE_URL>/nodes/awards.csv' AS row
 MERGE (n:Award {id: row.AWARD_RECORD_ID})

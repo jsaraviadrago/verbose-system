@@ -858,7 +858,9 @@ def historial_entre_equipos(equipo1: str, equipo2: str) -> str:
         RETURN e.name AS edicion, s.name AS fase, m.partido AS partido,
                t1.name AS equipo1, r1.goals AS goles1,
                t2.name AS equipo2, r2.goals AS goles2,
-               m.resolutionMethod AS resolucion, ganador.name AS ganador
+               m.resolutionMethod AS resolucion, ganador.name AS ganador,
+               CASE r1.side WHEN 1 THEN m.penaltiesTeam1 ELSE m.penaltiesTeam2 END AS penales1,
+               CASE r1.side WHEN 1 THEN m.penaltiesTeam2 ELSE m.penaltiesTeam1 END AS penales2
         ORDER BY e.year, s.name
         """,
         {"id1": id1, "id2": id2},
@@ -873,6 +875,8 @@ def historial_entre_equipos(equipo1: str, equipo2: str) -> str:
     ]
     for f in filas:
         resolucion = f" (definido por {f['resolucion']})" if f.get("resolucion") and f["resolucion"] != "REGULAR_TIME" else ""
+        if f.get("penales1") is not None and f.get("penales2") is not None:
+            resolucion = f" (penales {f['penales1']}-{f['penales2']})"
         ganador_txt = f" — ganó {f['ganador']}" if f.get("ganador") else ""
         lineas.append(
             f"  - {f['edicion']}, {f['fase']}: {f['equipo1']} {f['goles1']} - "
