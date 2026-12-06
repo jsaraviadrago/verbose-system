@@ -294,23 +294,35 @@ def exportar(hojas: dict[str, pd.DataFrame], raiz: Path = RAIZ) -> dict:
             if t not in alcanzada or p["fase"][1] > alcanzada[t][1]:
                 alcanzada[t] = p["fase"]
 
-    # --- goles y plantillas
-    r_scored, plantel = [], set()
+    # --- goles y plantillas. Dos grafías del mismo jugador en el mismo equipo ("Jean" y "Jean Paul
+    # Leon") se suman en una sola fila; la confianza es la menor de las dos.
+    def _menor(a: str, b: str) -> str:
+        return a if ["HIGH", "MEDIUM"].index(a) >= ["HIGH", "MEDIUM"].index(b) else b
+
+    scored: dict[tuple[str, str], list] = {}
+    plantel = set()
     for g in goles.to_dict("records"):
         pid, conf = ident.resolver(g["NOMBRE Y APELLIDO"], g["EQUIPO"])
         if pid:
-            r_scored.append([pid, ed, tid(g["EQUIPO"]), int(g["GOLES"]), conf])
-            plantel.add((pid, tid(g["EQUIPO"])))
-    r_cards = []
+            clave = (pid, tid(g["EQUIPO"]))
+            previo = scored.get(clave, [0, conf])
+            scored[clave] = [previo[0] + int(g["GOLES"]), _menor(previo[1], conf)]
+            plantel.add(clave)
+    r_scored = [[pid, ed, t, n, conf] for (pid, t), (n, conf) in scored.items()]
+    tarjetas_de: dict[tuple[str, str], list] = {}
     for c in cards.to_dict("records"):
         pid, conf = ident.resolver(c["JUGADOR"], c["EQUIPO"])
         if not pid:
             continue
-        rojas, amarillas = int(c["ROJAS"]), int(c["AMARILLAS"])
-        tipo = "NONE" if not rojas else ("SECOND_YELLOW" if amarillas >= 2 else "DIRECT")
-        r_cards.append([pid, match_por_equipo_fecha[(int(c["FECHA"]), c["EQUIPO_NORM"])], tid(c["EQUIPO"]),
-                        amarillas, rojas, tipo, conf])
+        clave = (pid, match_por_equipo_fecha[(int(c["FECHA"]), c["EQUIPO_NORM"])])
+        previo = tarjetas_de.get(clave, [tid(c["EQUIPO"]), 0, 0, conf])
+        tarjetas_de[clave] = [previo[0], previo[1] + int(c["AMARILLAS"]), previo[2] + int(c["ROJAS"]),
+                              _menor(previo[3], conf)]
         plantel.add((pid, tid(c["EQUIPO"])))
+    r_cards = []
+    for (pid, m), (t, amarillas, rojas, conf) in tarjetas_de.items():
+        tipo = "NONE" if not rojas else ("SECOND_YELLOW" if amarillas >= 2 else "DIRECT")
+        r_cards.append([pid, m, t, amarillas, rojas, tipo, conf])
 
     # --- premios
     n_awards, r_won, r_for, r_aw_ed = [], [], [], []
