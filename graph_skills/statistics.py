@@ -900,6 +900,12 @@ def resolver_edicion(edicion: str) -> tuple[str | None, str | None, list[str]]:
     candidatos = [f for f in filas if all(tok in _norm_edicion(f["nombre"]) for tok in buscado.split())]
     if len(candidatos) == 1:
         return candidatos[0]["id"], candidatos[0]["nombre"], []
+    if not candidatos:
+        # Un año con torneo anual no tuvo Apertura ni Clausura: "Clausura 2026" es el Torneo anual 2026.
+        anios = [tok for tok in buscado.split() if tok.isdigit() and len(tok) == 4]
+        anuales = [f for f in filas if "anual" in _norm_edicion(f["nombre"]) and any(a in _norm_edicion(f["nombre"]) for a in anios)]
+        if len(anuales) == 1 and any(tok in buscado.split() for tok in ("apertura", "clausura", "torneo", "anual")):
+            return anuales[0]["id"], anuales[0]["nombre"], []
     return None, None, [f["nombre"] for f in (candidatos or filas)]
 
 
