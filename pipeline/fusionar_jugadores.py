@@ -27,6 +27,14 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 EXPORT = RAIZ / "neo4j_export"
 
+# Cambios de nombre sin unir a nadie: (id, nombre nuevo, nota que queda en NOTES).
+RENOMBRES = [
+    # "Pepe", amarilla con Manchester City en el Apertura 2025 (fecha 1, 0-5 ante Fiorentina). El
+    # dueño lo identificó como Jose Soto el 2026-12-06. Podría ser Jose Antonio Soto (pl_0180),
+    # pero no se une hasta confirmarlo.
+    ("pl_0271", "Jose Soto", "Antes 'Pepe' (apodo en la hoja de tarjetas); nombre dado por el dueño el 2026-12-06"),
+]
+
 # (queda, desaparece, nombre completo)
 FUSIONES = [
     ("pl_0061", "pl_0224", "Luis Miguel Milla Vera"),
@@ -70,6 +78,8 @@ def _escribir(ruta: Path, columnas: list[str], filas: list[dict]) -> None:
 def fusionar_export(export: Path = EXPORT) -> list[str]:
     reemplazo = {sale: queda for queda, sale, _ in FUSIONES}
     nombres = {queda: nombre for queda, _, nombre in FUSIONES}
+    nombres |= {pid: nombre for pid, nombre, _ in RENOMBRES}
+    notas = {pid: nota for pid, _, nota in RENOMBRES}
     informe = []
 
     columnas, jugadores = _leer(export / "nodes" / "players.csv")
@@ -85,6 +95,8 @@ def fusionar_export(export: Path = EXPORT) -> list[str]:
         if j["PLAYER_ID"] in nombres and j["CANONICAL_NAME"] != nombres[j["PLAYER_ID"]]:
             informe.append(f"players.csv: {j['PLAYER_ID']} {j['CANONICAL_NAME']} -> {nombres[j['PLAYER_ID']]}")
             j["CANONICAL_NAME"] = nombres[j["PLAYER_ID"]]
+        if j["PLAYER_ID"] in notas:
+            j["NOTES"] = notas[j["PLAYER_ID"]]
         quedan.append(j)
     _escribir(export / "nodes" / "players.csv", columnas, quedan)
 
@@ -148,6 +160,14 @@ def fusionar_aura(aplicar: bool) -> list[str]:
             if aplicar:
                 s.run("MATCH (x:Player {id: $x}) DETACH DELETE x", x=sale)
                 s.run("MATCH (q:Player {id: $q}) SET q.name = $n", q=queda, n=nombre)
+        for pid, nombre, nota in RENOMBRES:
+            actual = s.run("MATCH (p:Player {id: $id}) RETURN p.name AS n", id=pid).single()
+            if actual is None:
+                informe.append(f"{pid}: no está en Aura, no se renombra")
+            elif actual["n"] != nombre:
+                informe.append(f"{pid}: {actual['n']} -> {nombre}")
+                if aplicar:
+                    s.run("MATCH (p:Player {id: $id}) SET p.name = $n, p.notes = $nota", id=pid, n=nombre, nota=nota)
         restantes = s.run(
             "MATCH (p:Player) WHERE p.id IN $ids RETURN collect(p.id) AS ids",
             ids=[sale for _, sale, _ in FUSIONES],
