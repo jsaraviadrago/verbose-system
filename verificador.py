@@ -53,7 +53,11 @@ _DECIMAL_CERO_RE = re.compile(r"(\d+)\.0+\b")
 _ANIO_RE = re.compile(r"(?:19|20)\d\d")
 _RECHAZO_RE = re.compile(
     r"\b(no tengo|no puedo|no pude|no dispongo|no (?:se )?encontr\w*|no hay datos|sin datos"
-    r"|error técnico|intenta de nuevo|reintenta)\b",
+    r"|error técnico|intenta de nuevo|reintenta"
+    # Negativas sobre el dato mismo: "Real Sociedad no participa…", "no hay ningún partido…".
+    r"|no (?:particip|jug|figur|aparec|exist|consta|registr)\w*"
+    r"|no (?:hay|tiene|tuvo|hubo) (?:ningún|ninguna|registros?|partidos?|datos)"
+    r"|no (?:está|estuvo|están) en (?:la|el|los|las)\b)\b",
     re.I,
 )
 _VACIO_RE = re.compile(r"^\s*(?:no se encontr|no hay |no existe|sin (?:datos|registros|resultados))", re.I)
@@ -359,7 +363,9 @@ def verificar_respuesta(respuesta: str, tool_outputs: list[str], equipos_permiti
 
     # Capa 0b (F02, F24): las herramientas fallaron o no encontraron nada.
     if not con_datos:
-        if _afirma_datos(respuesta) and not _RECHAZO_RE.search(respuesta):
+        # Una negativa pasa, salvo que igual dé un marcador: "no participa, pero ganó 3-1" sigue inventando.
+        rechaza = _RECHAZO_RE.search(respuesta) and not _SCORE_RE.search(respuesta)
+        if _afirma_datos(respuesta) and not rechaza:
             motivo = (
                 "una herramienta falló (error técnico)"
                 if errores
