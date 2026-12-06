@@ -9,6 +9,7 @@ from graph_skills import (
     buscar_jugador, buscar_equipo, buscar_partido, buscar_torneo, listar_equipos,
     historia_equipo, cambios_nombre, participaciones_equipo,
     jugador_perfil_historico, top_goleadores_historico, finales_por_equipo,
+    goles_equipo_edicion, goleador_edicion,
     premios_historicos, historial_entre_equipos, enfrentamientos_entre_equipos,
     ficha_equipo, comparar_equipos, comparar_jugadores, partidos_por_fecha, racha_historica, equipo_mas_dominante,
     encontrar_conexiones, explorar_vecinos,
@@ -35,6 +36,8 @@ TOOL_REGISTRY = {
     "participaciones_equipo": participaciones_equipo,
     "jugador_perfil_historico": jugador_perfil_historico,
     "top_goleadores_historico": top_goleadores_historico,
+    "goles_equipo_edicion": goles_equipo_edicion,
+    "goleador_edicion": goleador_edicion,
     "finales_por_equipo": finales_por_equipo,
     "premios_historicos": premios_historicos,
     "historial_entre_equipos": historial_entre_equipos,
@@ -224,6 +227,45 @@ TOOL_SCHEMAS = {
                 "type": "object",
                 "properties": {"nombre1": {"type": "string"}, "nombre2": {"type": "string"}},
                 "required": ["nombre1", "nombre2"],
+            },
+        },
+    },
+    "goles_equipo_edicion": {
+        "type": "function",
+        "function": {
+            "name": "goles_equipo_edicion",
+            "description": (
+                "Goles a favor y partidos jugados de UN equipo en UNA edición (Apertura/Clausura de "
+                "2024 o 2025), sumando todas las fases. Úsala para '¿cuántos goles hizo X en el "
+                "Apertura 2025?' o '¿cuántos partidos jugó X en el Clausura 2024?'."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "equipo": {"type": "string"},
+                    "edicion": {"type": "string", "description": "ej. 'Apertura 2024'"},
+                },
+                "required": ["equipo", "edicion"],
+            },
+        },
+    },
+    "goleador_edicion": {
+        "type": "function",
+        "function": {
+            "name": "goleador_edicion",
+            "description": (
+                "Máximo goleador y ranking de goleadores de UNA edición, con el total del jugador en "
+                "esa edición ya calculado y su desglose por equipo. Úsala para '¿quién fue el goleador "
+                "del Clausura 2025?'. Para el ranking histórico de todas las ediciones usa "
+                "top_goleadores_historico."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "edicion": {"type": "string", "description": "ej. 'Clausura 2025'"},
+                    "n": {"type": "integer", "description": "cuántos goleadores listar (por defecto 5)"},
+                },
+                "required": ["edicion"],
             },
         },
     },
