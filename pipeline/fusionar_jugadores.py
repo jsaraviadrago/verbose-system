@@ -28,12 +28,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 EXPORT = RAIZ / "neo4j_export"
 
 # Cambios de nombre sin unir a nadie: (id, nombre nuevo, nota que queda en NOTES).
-RENOMBRES = [
-    # "Pepe", amarilla con Manchester City en el Apertura 2025 (fecha 1, 0-5 ante Fiorentina). El
-    # dueño lo identificó como Jose Soto el 2026-12-06. Podría ser Jose Antonio Soto (pl_0180),
-    # pero no se une hasta confirmarlo.
-    ("pl_0271", "Jose Soto", "Antes 'Pepe' (apodo en la hoja de tarjetas); nombre dado por el dueño el 2026-12-06"),
-]
+RENOMBRES: list[tuple[str, str, str]] = []
 
 # (queda, desaparece, nombre completo)
 FUSIONES = [
@@ -48,6 +43,9 @@ FUSIONES = [
     ("pl_0187", "pl_0218", "Benjamin Arrospide Benavides"),
     ("pl_0190", "pl_0215", "Dante Vasquez Schwarz"),
     ("pl_0084", "pl_0229", "Giorfi Perez-Palma Kleimam"),  # confirmado el 2026-12-06
+    # "Pepe" / Jose Soto: amarilla con Manchester City, Apertura 2025 (fecha 1, 0-5 ante Fiorentina).
+    # El dueño confirmó el 2026-12-06 que es Jose Antonio Soto. "Pepe P" (pl_0255) es otra persona.
+    ("pl_0180", "pl_0271", "Jose Antonio Soto"),
 ]
 
 # Archivo de relación -> columnas que forman su clave en el loader (además de :START_ID).
