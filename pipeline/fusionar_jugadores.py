@@ -46,6 +46,9 @@ FUSIONES = [
     # "Pepe" / Jose Soto: amarilla con Manchester City, Apertura 2025 (fecha 1, 0-5 ante Fiorentina).
     # El dueño confirmó el 2026-12-06 que es Jose Antonio Soto. "Pepe P" (pl_0255) es otra persona.
     ("pl_0180", "pl_0271", "Jose Antonio Soto"),
+    # "Pepe P" (Real Cambridge, ex Real Madrid, Clausura 2024): el dueño confirmó el 2026-12-06 que es
+    # Jose Linares, el Jose Garcia Linares del padrón (pl_0226, que no tenía goles ni equipo).
+    ("pl_0226", "pl_0255", "Jose Garcia Linares"),
 ]
 
 # Archivo de relación -> columnas que forman su clave en el loader (además de :START_ID).
