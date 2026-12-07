@@ -205,7 +205,9 @@ def cargar_equipos_permitidos(ruta_csv: str | Path, columna: str = "NAME") -> li
 # pegada al nombre; "no encontré datos del Apertura, pero el Real Madrid fue campeón" sigue contando.
 _CLUB_NEGADO_DESPUES_RE = re.compile(
     r"^[\s*:,]*(?:\w+\s+){0,3}?(?:es un club|no (?:es|son) (?:una )?selecci"
-    r"|no (?:aparec|figur|esta|particip|jug|exist|consta|registr))",
+    r"|no (?:aparec|figur|esta|particip|jug|exist|consta|registr)"
+    # "de Boca Juniors no tengo nada", "del Real Madrid no hay datos"
+    r"|no (?:tengo|tenemos|hay|dispongo|cuento)\b)",
     re.I,
 )
 _CLUB_NEGADO_ANTES_RE = re.compile(
