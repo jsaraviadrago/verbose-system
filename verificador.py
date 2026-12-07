@@ -233,6 +233,20 @@ def _club_negado(texto: str, inicio: int, fin: int) -> bool:
                 or _CLUB_NEGADO_ANTES_RE.search(texto[frase_ini:inicio]))
 
 
+# Lo que convierte una mención en afirmación sobre el club: un resultado, un logro o una cifra.
+_AFIRMA_RE = re.compile(
+    r"\d|\b(?:gan[oóa]\w*|perdi\w*|empat\w*|venci\w*|gole[oó]\w*|elimin\w*|campe[oó]n\w*|"
+    r"titul\w*|anot\w*|marc[oó]\w*|super[oó]|derrot\w*|clasific\w*|final(?:es)?)\b",
+    re.I,
+)
+
+
+def _frase(texto: str, inicio: int, fin: int) -> str:
+    frase_ini = max(texto.rfind(c, 0, inicio) for c in ".!?\n") + 1
+    frase_fin = min([i for i in (texto.find(c, fin) for c in ".!?\n") if i != -1] or [len(texto)])
+    return texto[frase_ini:frase_fin]
+
+
 def _menciona(texto: str, nombre: str) -> bool:
     return re.search(rf"(?<!\w){re.escape(nombre)}(?!\w)", texto) is not None
 
@@ -244,17 +258,25 @@ def _clubes_inventados(respuesta: str, fuente: str, equipos_permitidos) -> list[
     permitidos = [_sin_acentos(e).lower() for e in (equipos_permitidos or [])]
     encontrados, ocupado = [], []
     for club in sorted(_CLUBES_REALES, key=len, reverse=True):  # 'Inter Miami' antes que 'Inter'
+        menciones = []
         for m in re.finditer(rf"(?<!\w){re.escape(_sin_acentos(club))}(?!\w)", texto):
             if any(a < m.end() and m.start() < b for a, b in ocupado):
                 continue
             ocupado.append((m.start(), m.end()))
-            nombre = club.lower()
-            if _menciona(fuente_min, nombre) or any(_menciona(p, nombre) for p in permitidos):
-                continue
-            if _club_negado(texto, m.start(), m.end()):
-                continue
-            if club not in encontrados:
-                encontrados.append(club)
+            menciones.append(m)
+        nombre = club.lower()
+        if not menciones or _menciona(fuente_min, nombre) or any(_menciona(p, nombre) for p in permitidos):
+            continue
+        negadas = [_club_negado(texto, m.start(), m.end()) for m in menciones]
+        # Si la respuesta ya dijo que no tiene datos del club, el resto de sus menciones ("Sobre Boca
+        # Juniors, hace falta video", un título "Informe: Boca Juniors") no afirma nada, salvo la frase
+        # que trae un resultado, un logro o una cifra.
+        declarado_ausente = any(negadas)
+        if any(
+            not negada and (not declarado_ausente or _AFIRMA_RE.search(_frase(texto, m.start(), m.end())))
+            for m, negada in zip(menciones, negadas)
+        ):
+            encontrados.append(club)
     if not encontrados:
         return []
     return [
