@@ -3,7 +3,7 @@
 Generado por `pipeline/exportar_edicion_2026.py`. No editar a mano: cambiar las constantes y volver a correr.
 
 - Partidos: 53 (225 goles). Campeón: Manchester City.
-- Goles con goleador en la hoja: 222; en el export: 221 (la diferencia son goles sin formulario, en contra o de jugadores pendientes).
+- Goles con goleador en la hoja: 222; en el export: 221 (la diferencia son goles sin formulario, de W.O., en contra o de jugadores pendientes).
 - Tarjetas por partido: 76. Jugadores nuevos: 7. Jugador-equipo en la edición: 109.
 
 ## Fechas y equipos sin goleadores o tarjetas en la hoja
@@ -20,6 +20,10 @@ Generado por `pipeline/exportar_edicion_2026.py`. No editar a mano: cambiar las 
 - Fecha 8, Liverpool: sin respuesta en el Form
 - Fecha 9, Celtic: sin respuesta en el Form
 - Fecha 10, Real Cambridge: sin respuesta en el Form
+
+## Partidos ganados por W.O.
+
+- Fecha 6, partido 28: Real Cambridge 3-0 Milan, 3-0 reglamentario (wiki 5.10). Esos 3 goles no tienen goleador.
 
 ## Identidades que no son nombre exacto
 

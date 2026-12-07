@@ -61,6 +61,9 @@ FASES = {
 # Penales por (fecha, partido): (penales equipo 1, penales equipo 2). La hoja trae los de la tanda
 # como texto libre; el dueño confirmó el único partido definido así (2026-12-06).
 PENALES = {(12, 52): (2, 1)}  # tercer puesto: Fiorentina 1-1 Chelsea, 2-1 en penales
+# Partidos ganados por W.O. por (fecha, partido): equipo que gana. La hoja trae el 3-0 reglamentario
+# (wiki 5.10) y esos goles no tienen goleador: se cuentan para el equipo, no para un jugador.
+WALKOVER = {(6, 28): "Real Cambridge"}
 
 # Premios que da el dueño (2026-12-06). El Botín de Oro se deriva de los goles.
 PREMIOS = [
@@ -123,9 +126,16 @@ def partidos(resultados: pd.DataFrame, calendario: pd.DataFrame, fixture: pd.Dat
         g1, g2 = int(f.Goles_1), int(f.Goles_2)
         fase = FASES[pt._strip_accents(fase_de[num]).upper()]
         pen = PENALES.get((fecha, num))
-        if g1 == g2 and fase[0] != "stage_group" and not pen:
+        wo = WALKOVER.get((fecha, num))
+        if g1 == g2 and fase[0] != "stage_group" and not pen and not wo:
             raise ValueError(f"Partido {num} (fecha {fecha}) de eliminación empatado sin penales en PENALES")
-        if pen:
+        if wo:
+            norm = pg.normalize_team(wo)
+            if norm not in (pg.normalize_team(f.Equipo_1), pg.normalize_team(f.Equipo_2)):
+                raise ValueError(f"Partido {num} (fecha {fecha}): {wo} no jugó, no puede ganar por W.O. (jugaron {f.Equipo_1} y {f.Equipo_2})")
+            r1, r2 = ("G", "P") if norm == pg.normalize_team(f.Equipo_1) else ("P", "G")
+            metodo = "WALKOVER"
+        elif pen:
             r1, r2 = ("G", "P") if pen[0] > pen[1] else ("P", "G")
             metodo = "PENALTIES"
         elif g1 == g2:
@@ -373,6 +383,7 @@ def exportar(hojas: dict[str, pd.DataFrame], raiz: Path = RAIZ) -> dict:
         "tarjetas": len(r_cards), "jugadores_nuevos": len(nuevos), "plantel": len(plantel),
         "campeon": next(p for p in lista if p["fase"][0] == "stage_final"),
         "pendientes_hojas": pend_goles + pend_cards, "identidades": ident.registro,
+        "walkovers": [p for p in lista if p["metodo"] == "WALKOVER"],
     }
     (raiz / "pipeline" / "ediciones").mkdir(exist_ok=True)
     (raiz / "pipeline" / "ediciones" / "anual_2026.md").write_text(informe(resumen, ident), encoding="utf-8")
@@ -395,12 +406,21 @@ def informe(r: dict, ident: Identidades) -> str:
         "Generado por `pipeline/exportar_edicion_2026.py`. No editar a mano: cambiar las constantes y volver a correr.", "",
         f"- Partidos: {r['partidos']} ({r['goles_partidos']} goles). Campeón: {gana}.",
         f"- Goles con goleador en la hoja: {r['goles_jugadores']}; en el export: {r['goles_en_export']} "
-        "(la diferencia son goles sin formulario, en contra o de jugadores pendientes).",
+        "(la diferencia son goles sin formulario, de W.O., en contra o de jugadores pendientes).",
         f"- Tarjetas por partido: {r['tarjetas']}. Jugadores nuevos: {r['jugadores_nuevos']}. "
         f"Jugador-equipo en la edición: {r['plantel']}.", "",
         "## Fechas y equipos sin goleadores o tarjetas en la hoja", "",
     ]
     lineas += [f"- Fecha {p.get('fecha')}, {p.get('equipo')}: {p.get('motivo', p)}" for p in r["pendientes_hojas"]] or ["- Ninguno."]
+    lineas += ["", "## Partidos ganados por W.O.", ""]
+    walkovers = []
+    for p in r.get("walkovers", []):
+        i = 0 if p["resultados"][0] == "G" else 1
+        ganador, perdedor = p["equipos"][i], p["equipos"][1 - i]
+        gg, gp = p["goles"][i], p["goles"][1 - i]
+        walkovers.append(f"- Fecha {p['fecha']}, partido {p['partido']}: {ganador} {gg}-{gp} {perdedor}, "
+                         f"3-0 reglamentario (wiki 5.10). Esos {gg + gp} goles no tienen goleador.")
+    lineas += walkovers or ["- Ninguno."]
     lineas += ["", "## Identidades que no son nombre exacto", "",
                "| Hoja | Equipo | Jugador del grafo | Confianza | Cómo | Otros candidatos |", "|---|---|---|---|---|---|"]
     for (nombre, equipo), d in sorted(r["identidades"].items(), key=lambda x: (x[1]["como"], x[0])):
