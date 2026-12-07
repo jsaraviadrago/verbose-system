@@ -10,3 +10,7 @@ __pycache__/
 *.py[cod]
 .idea/
 .DS_Store
+
+# Padron de jugadores (trae DNIs): nunca al repo
+Data/Padron*.xlsx
+*padron*.xlsx

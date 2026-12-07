@@ -24,6 +24,8 @@ export GOOGLE_CLOUD_PROJECT="futbol-ccl"
 export PLAYER_ID_SECRET="un-secreto-largo-y-privado"
 python player_identity.py upload --excel "ruta/al/padron.xlsx"
 
+El padron (Excel con DNIs) NO se sube al repo: vive solo fuera de GitHub y Data/Padron*.xlsx esta en .gitignore. Esta funcion se corre a mano, en local, con la ruta al Excel; ya no hay workflow que lo lea.
+
 Despues de la carga inicial, el agente NO necesita leer el Excel.
 Puede importar, por ejemplo:
 
@@ -237,15 +239,6 @@ def read_padron_excel(excel_path: str | Path) -> pd.DataFrame:
     df["NOMBRE_NORMALIZADO"] = df["JUGADOR"].map(normalize_name)
     df["EQUIPO"] = df["EQUIPO"].astype(str).str.strip()
     df["CATEGORIA"] = df["CATEGORIA"].astype(str).str.strip()
-
-    # Correccion confirmada durante la auditoria del padron.
-    typo_mask = (
-        df["DOCUMENTO_ID"].eq("07866497")
-        & df["NOMBRE_NORMALIZADO"].eq("ALBERTO PACHECO")
-    )
-    if typo_mask.any():
-        df.loc[typo_mask, "JUGADOR"] = "Anibal Pacheco"
-        df.loc[typo_mask, "NOMBRE_NORMALIZADO"] = "ANIBAL PACHECO"
 
     # --- Aquí el cambio central: reusar el PLAYER_ID del grafo cuando exista ---
     cruce = cargar_cruce_player_id(path)
