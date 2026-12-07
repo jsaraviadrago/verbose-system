@@ -27,12 +27,12 @@ AGENT_TOOLS = {
     "historiador": [
         "buscar_equipo", "buscar_torneo", "listar_equipos",
         "historia_equipo", "cambios_nombre", "participaciones_equipo",
-        "ficha_equipo", "consultar_wiki",
+        "ficha_equipo", "campeon_edicion", "consultar_wiki",
     ],
     "estadistico": [
         "buscar_jugador", "buscar_partido",
         "jugador_perfil_historico", "comparar_jugadores", "comparar_equipos",
-        "top_goleadores_historico", "goles_equipo_edicion", "goleador_edicion", "finales_por_equipo", "premios_historicos",
+        "top_goleadores_historico", "goles_equipo_edicion", "goleador_edicion", "campeon_edicion", "finales_por_equipo", "premios_historicos",
         "historial_entre_equipos", "enfrentamientos_entre_equipos",
         "partidos_por_fecha", "racha_historica", "equipo_mas_dominante",
         "jugador_amplitud_ediciones", "equipo_mayor_variedad_rivales", "equipo_mayor_variedad_goleadores",

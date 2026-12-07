@@ -9,7 +9,7 @@ from graph_skills import (
     buscar_jugador, buscar_equipo, buscar_partido, buscar_torneo, listar_equipos,
     historia_equipo, cambios_nombre, participaciones_equipo,
     jugador_perfil_historico, top_goleadores_historico, finales_por_equipo,
-    goles_equipo_edicion, goleador_edicion,
+    goles_equipo_edicion, goleador_edicion, campeon_edicion,
     premios_historicos, historial_entre_equipos, enfrentamientos_entre_equipos,
     ficha_equipo, comparar_equipos, comparar_jugadores, partidos_por_fecha, racha_historica, equipo_mas_dominante,
     encontrar_conexiones, explorar_vecinos,
@@ -38,6 +38,7 @@ TOOL_REGISTRY = {
     "top_goleadores_historico": top_goleadores_historico,
     "goles_equipo_edicion": goles_equipo_edicion,
     "goleador_edicion": goleador_edicion,
+    "campeon_edicion": campeon_edicion,
     "finales_por_equipo": finales_por_equipo,
     "premios_historicos": premios_historicos,
     "historial_entre_equipos": historial_entre_equipos,
@@ -246,6 +247,24 @@ TOOL_SCHEMAS = {
                     "edicion": {"type": "string", "description": "ej. 'Apertura 2024'"},
                 },
                 "required": ["equipo", "edicion"],
+            },
+        },
+    },
+    "campeon_edicion": {
+        "type": "function",
+        "function": {
+            "name": "campeon_edicion",
+            "description": (
+                "Campeón de UNA edición: quién ganó la final, con el marcador y la tanda de penales si la "
+                "hubo. Úsala para '¿quién salió campeón en el torneo 2026?' o '¿quién ganó el Clausura "
+                "2025?'. Para cuántas finales jugó o ganó un equipo usa finales_por_equipo."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "edicion": {"type": "string", "description": "ej. 'Torneo anual 2026' o 'Clausura 2025'"},
+                },
+                "required": ["edicion"],
             },
         },
     },

@@ -986,3 +986,47 @@ def goleador_edicion(edicion: str, n: int = 5) -> str:
     if any(j["dudoso"] for j in ranking[:n]):
         lineas.append(_REGLA_DUDOSO)
     return "\n".join(lineas)
+
+
+def _goles_enteros(valor) -> str:
+    try:
+        return str(int(float(valor)))
+    except (TypeError, ValueError):
+        return str(valor)
+
+
+def campeon_edicion(edicion: str) -> str:
+    """Campeón de UNA edición: quien ganó el partido de la fase Final, con marcador y penales si los hubo."""
+    edicion_id, nombre_edicion, ediciones = resolver_edicion(edicion)
+    if edicion_id is None:
+        return _edicion_no_encontrada(edicion, ediciones)
+    filas = q("""
+        MATCH (m:Match)-[:IN_EDITION]->(:Edition {id: $eid})
+        MATCH (m)-[:AT_STAGE]->(:Stage {id: 'stage_final'})
+        MATCH (t1:Team)-[r1:PLAYED_MATCH]->(m)<-[r2:PLAYED_MATCH]-(t2:Team)
+        WHERE elementId(t1) < elementId(t2)
+        OPTIONAL MATCH (ganador:Team {id: m.winnerTeamId})
+        RETURN m.partido AS partido, t1.name AS equipo1, r1.goals AS goles1,
+               t2.name AS equipo2, r2.goals AS goles2,
+               m.resolutionMethod AS resolucion, ganador.name AS ganador,
+               CASE r1.side WHEN 1 THEN m.penaltiesTeam1 ELSE m.penaltiesTeam2 END AS penales1,
+               CASE r1.side WHEN 1 THEN m.penaltiesTeam2 ELSE m.penaltiesTeam1 END AS penales2
+        ORDER BY m.partido
+    """, {"eid": edicion_id})
+    if not filas:
+        return (f"El grafo no registra una final del {nombre_edicion}, así que no puedo decir quién fue el campeón. "
+                "No lo deduzcas de la tabla de posiciones ni de otra fase.")
+    lineas = []
+    for f in filas:
+        marcador = f"{f['equipo1']} {_goles_enteros(f['goles1'])} - {_goles_enteros(f['goles2'])} {f['equipo2']}"
+        penales = ""
+        if f.get("penales1") is not None and f.get("penales2") is not None:
+            penales = f", definida por penales {_goles_enteros(f['penales1'])}-{_goles_enteros(f['penales2'])}"
+        elif f.get("resolucion") and f["resolucion"] not in ("REGULAR_TIME", "DRAW"):
+            penales = f", definida por {f['resolucion']}"
+        if f.get("ganador"):
+            lineas.append(f"Campeón del {nombre_edicion}: {f['ganador']}. Final: {marcador}{penales}.")
+        else:
+            lineas.append(f"La final del {nombre_edicion} fue {marcador}{penales}, pero el grafo no registra ganador: no digas quién fue el campeón.")
+    lineas.append("REGLA: el campeón y el marcador ya vienen de la tool; repórtalos tal cual. Si hubo penales, menciónalos: el marcador de la final es el del partido y la tanda se informa aparte.")
+    return "\n".join(lineas)
