@@ -1,5 +1,5 @@
 """
-skills/graph — Capa 1 (histórico 2024-2025)
+skills/graph — Capa 1 (histórico 2024-2026)
 
 Exploración libre de conexiones — exclusiva del Narrador. A diferencia de
 statistics/history (una pregunta = una consulta fija), estas skills no

@@ -53,7 +53,7 @@ def show_assistant():
 
     st.caption(
         "💡 Pregunta sobre la historia, estadísticas o curiosidades del campeonato "
-        "(cubre 2024-2025). Ejemplos: 'cuéntame la historia de Barcelona', "
+        "(cubre 2024, 2025 y el Torneo anual 2026). Ejemplos: 'cuéntame la historia de Barcelona', "
         "'cuántos goles tiene Figari', 'sorpréndeme'."
     )
 
