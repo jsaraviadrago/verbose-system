@@ -64,7 +64,7 @@ _VACIO_RE = re.compile(r"^\s*(?:no se encontr|no hay |no existe|sin (?:datos|reg
 _ERROR_RE = re.compile(r"^\s*(?:error ejecutando|tool '.*' no existe)", re.I)
 _PALABRA_CAPITAL_RE = re.compile(r"\b[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+")
 _FIN_DE_FRASE_RE = re.compile(r"(?:^|[.!?¡¿:\n])\s*$")
-_PENALES_RE = re.compile(r"penal", re.I)  # penales, penaltis, PENALTIES
+_PENALES_RE = re.compile(r"penal|\btanda\b", re.I)  # penales, penaltis, PENALTIES, "ganamos la tanda 4-2"
 _EMPATE_RE = re.compile(r"\bempat\w*", re.I)
 _FRASE_RE = re.compile(r"[^.!?\n]+")
 _TOTAL_LINEA_RE = re.compile(r"(?im)^.*\btotal\s*:.*$")
@@ -208,7 +208,14 @@ _CLUB_NEGADO_DESPUES_RE = re.compile(
     r"|no (?:aparec|figur|esta|particip|jug|exist|consta|registr))",
     re.I,
 )
-_CLUB_NEGADO_ANTES_RE = re.compile(r"no (?:se )?encontr\w*(?:(?!\bpero\b|\baunque\b)[^.\n]){0,60}$", re.I)
+_CLUB_NEGADO_ANTES_RE = re.compile(
+    r"(?:no (?:se )?encontr\w*|no (?:hay|tengo|tenemos|dispongo de|cuento con) (?:ning\w+ )?(?:datos?|registros?|informaci\w+|partidos?)"
+    r"|ning[uú]n partido|no es (?:el|la|un|una)"
+    # "no puedo prepararte el informe de Boca Juniors", "no voy a escribir un post sobre el Real Madrid"
+    r"|no (?:puedo|voy a) \w+(?:\s+\w+){0,2}?\s+(?:informe|post|an[aá]lisis|perfil|reporte)\s+(?:de|del|sobre)\b)"
+    r"(?:(?!\bpero\b|\baunque\b)[^.\n]){0,60}$",
+    re.I,
+)
 
 
 _COMILLAS = "«»“”\"'‘’"
@@ -379,8 +386,9 @@ def verificar_respuesta(respuesta: str, tool_outputs: list[str], equipos_permiti
         equipos_permitidos = _equipos_por_defecto()
     # Capa 0 (F16): sin herramientas, una respuesta con cifras no pasa.
     if not tool_outputs:
-        tiene_cifras = bool(_NUM_RE.search(_sin_numeracion_de_lista(respuesta)))
-        if tiene_cifras and not _RECHAZO_RE.search(respuesta):
+        # Un año ("la Copa América 2024", repetido de la pregunta) no es una cifra de los datos.
+        cifras = [n for n in _NUM_RE.findall(_sin_numeracion_de_lista(respuesta)) if not _ANIO_RE.fullmatch(n)]
+        if cifras and not _RECHAZO_RE.search(respuesta):
             return (
                 respuesta
                 + "\n\n⚠️ Nota de verificación: esta respuesta tiene cifras pero no consultó ninguna "
