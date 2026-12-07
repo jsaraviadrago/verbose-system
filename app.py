@@ -198,13 +198,13 @@ st.image(
 )
 
 # ─────────────────────────────────────────────────────────────────────────────
-# EL CRONISTA (agente de historia del torneo 2024-2025)
+# EL CRONISTA (agente de historia del torneo 2024-2026)
 # ─────────────────────────────────────────────────────────────────────────────
 with st.container(border=True):
     st.markdown("### 📜 El Cronista")
     st.caption(
         "Pregúntale sobre la historia, estadísticas o curiosidades del "
-        "campeonato (cubre 2024-2025)."
+        "campeonato (cubre 2024, 2025 y el Torneo anual 2026)."
     )
     if st.button(
         "💬 Conversar con El Cronista",

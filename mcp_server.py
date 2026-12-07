@@ -1,5 +1,5 @@
 """
-Servidor MCP para el grafo histórico de la Copa Cambridge League (2024-2025).
+Servidor MCP para el grafo histórico de la Copa Cambridge League (2024-2026).
 
 Expone las mismas 26 skills de graph_skills que ya usan los agentes
 Historiador/Estadístico/Narrador en la app de Streamlit — mismo ajuar,
@@ -62,7 +62,7 @@ mcp = MCPServer("CLC Grafo Historico")
 
 @mcp.tool()
 def buscar_jugador_tool(nombre: str) -> str:
-    """Confirma si un jugador existe en el grafo histórico de la CLC (2024-2025) y devuelve coincidencias de nombre."""
+    """Confirma si un jugador existe en el grafo histórico de la CLC (2024-2026) y devuelve coincidencias de nombre."""
     return buscar_jugador(nombre)
 
 
