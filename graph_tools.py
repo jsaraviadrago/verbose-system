@@ -237,14 +237,15 @@ TOOL_SCHEMAS = {
             "name": "goles_equipo_edicion",
             "description": (
                 "Goles a favor y partidos jugados de UN equipo en UNA edición (Apertura/Clausura de "
-                "2024 o 2025), sumando todas las fases. Úsala para '¿cuántos goles hizo X en el "
-                "Apertura 2025?' o '¿cuántos partidos jugó X en el Clausura 2024?'."
+                "2024 o 2025, o el Torneo anual 2026), sumando todas las fases. Úsala para '¿cuántos "
+                "goles hizo X en el Apertura 2025?', '¿cuántos partidos jugó X en el Clausura 2024?' o "
+                "'¿cuántos goles hizo X en el torneo 2026?'."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
                     "equipo": {"type": "string"},
-                    "edicion": {"type": "string", "description": "ej. 'Apertura 2024'"},
+                    "edicion": {"type": "string", "description": "ej. 'Apertura 2024' o 'Torneo anual 2026'"},
                 },
                 "required": ["equipo", "edicion"],
             },
