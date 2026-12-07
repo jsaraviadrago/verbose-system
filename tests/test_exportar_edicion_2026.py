@@ -49,3 +49,32 @@ def test_identidades():
     assert ident.resolver("Lia Nueva", "Milan") == ("pl_0005", "MEDIUM")
     assert ident.resolver("Lia Nueva", "Celtic") == ("pl_0005", "MEDIUM")         # mismo id en otro equipo
     assert ident.resolver("Ana", "Celtic") == (None, "")                          # un solo nombre: pendiente
+
+
+def test_walkover(monkeypatch):
+    monkeypatch.setattr(x, "PENALES", {})
+    monkeypatch.setattr(x, "WALKOVER", {(6, 28): "real cambridge", (6, 29): "REAL CAMBRIDGE"})
+    res = _df([[6, 28, "Real Cambridge", 3, "Milan", 0], [6, 29, "Milan", 0, "Real Cambridge", 3]], RES)
+    cal = _df([[6, "", 28, "08:50", "Fase de Grupos", "", ""], [6, "", 29, "09:50", "Fase de Grupos", "", ""]], CAL)
+    p = {m["partido"]: m for m in x.partidos(res, cal, _df([], FIX))}
+    assert p[28]["metodo"] == "WALKOVER" and p[28]["resultados"] == ("G", "P")
+    assert p[29]["metodo"] == "WALKOVER" and p[29]["resultados"] == ("P", "G")
+
+    monkeypatch.setattr(x, "WALKOVER", {(6, 28): "Chelsea"})
+    with pytest.raises(ValueError, match="no jugó"):
+        x.partidos(res.iloc[:1], cal.iloc[:1], _df([], FIX))
+
+
+def test_informe_walkover():
+    wo = {"fecha": 6, "partido": 28, "equipos": ("Real Cambridge", "Milan"), "goles": (3, 0),
+          "resultados": ("G", "P"), "metodo": "WALKOVER"}
+    final = {"equipos": ("A", "B"), "resultados": ("G", "P")}
+    r = {"partidos": 2, "goles_partidos": 4, "goles_jugadores": 1, "goles_en_export": 1, "tarjetas": 0,
+         "jugadores_nuevos": 0, "plantel": 0, "campeon": final, "pendientes_hojas": [], "identidades": {},
+         "walkovers": [wo]}
+    ident = x.Identidades([{"PLAYER_ID": "pl_0001", "CANONICAL_NAME": "Relleno"}])
+    texto = x.informe(r, ident)
+    assert "## Partidos ganados por W.O." in texto
+    assert "Real Cambridge 3-0 Milan" in texto
+    assert "sin formulario, de W.O., en contra" in texto
+    assert texto.index("## Fechas y equipos sin") < texto.index("## Partidos ganados por W.O.") < texto.index("## Identidades")
