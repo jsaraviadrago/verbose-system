@@ -1,5 +1,5 @@
 """
-Paquete graph_skills — Capa 1 (histórico 2024-2025), organizado por categoría
+Paquete graph_skills — Capa 1 (histórico 2024-2026), organizado por categoría
 según la arquitectura de skill library planeada:
 
     graph_skills/data.py        → resolución de entidades (buscar_*)

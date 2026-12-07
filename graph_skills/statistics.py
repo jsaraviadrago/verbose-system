@@ -1,5 +1,5 @@
 """
-skills/statistics — Capa 1 (histórico 2024-2025)
+skills/statistics — Capa 1 (histórico 2024-2026)
 
 Números duros: goles, finales, premios, head-to-head. Mismo contrato que
 skills.py (Firestore): cada función devuelve un string ya formateado y
@@ -741,7 +741,7 @@ def racha_historica(equipo: str = None) -> str:
     if equipo:
         nombre_real = filas[0]["equipo"]
         d = rachas[nombre_real]
-        lineas = [f"Rachas históricas de {nombre_real} (2024-2025, calculado partido a partido):", ""]
+        lineas = [f"Rachas históricas de {nombre_real} (2024-2026, calculado partido a partido):", ""]
         lineas += _bloque_racha("Racha ganadora más larga", d["mejor_v"], d["partidos_v"])
         lineas.append("")
         lineas += _bloque_racha("Racha perdedora más larga", d["mejor_p"], d["partidos_p"])
@@ -771,7 +771,7 @@ def racha_historica(equipo: str = None) -> str:
                     out.append(f"    - {linea}")
         return out
 
-    lineas = ["Rachas históricas más largas de toda la CLC (2024-2025, calculado partido a partido):", ""]
+    lineas = ["Rachas históricas más largas de toda la CLC (2024-2026, calculado partido a partido):", ""]
     lineas += _bloque_racha_global("Racha ganadora más larga", "mejor_v", "partidos_v")
     lineas.append("")
     lineas += _bloque_racha_global("Racha perdedora más larga", "mejor_p", "partidos_p")

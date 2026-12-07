@@ -1,5 +1,5 @@
 """
-skills/data — Capa 1 (histórico 2024-2025)
+skills/data — Capa 1 (histórico 2024-2026)
 
 Búsquedas básicas de "¿existe esto, y qué id tiene?". Estas son las skills
 que usan las demás capas (history, statistics, graph) para resolver nombres

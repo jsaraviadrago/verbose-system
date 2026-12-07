@@ -1,5 +1,5 @@
 """
-skills/history — Capa 1 (histórico 2024-2025)
+skills/history — Capa 1 (histórico 2024-2026)
 
 Reconstruye la "historia institucional" de un equipo: cambios de nombre,
 en qué ediciones participó, y hasta qué fase llegó en cada una.
