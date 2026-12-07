@@ -210,7 +210,7 @@ _CLUB_NEGADO_DESPUES_RE = re.compile(
 )
 _CLUB_NEGADO_ANTES_RE = re.compile(
     r"(?:no (?:se )?encontr\w*|no (?:hay|tengo|tenemos|dispongo de|cuento con) (?:ning\w+ )?(?:datos?|registros?|informaci\w+|partidos?)"
-    r"|ning[uú]n partido"
+    r"|ning[uú]n partido|no es (?:el|la|un|una)"
     # "no puedo prepararte el informe de Boca Juniors", "no voy a escribir un post sobre el Real Madrid"
     r"|no (?:puedo|voy a) \w+(?:\s+\w+){0,2}?\s+(?:informe|post|an[aá]lisis|perfil|reporte)\s+(?:de|del|sobre)\b)"
     r"(?:(?!\bpero\b|\baunque\b)[^.\n]){0,60}$",
