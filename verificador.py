@@ -211,7 +211,13 @@ _CLUB_NEGADO_DESPUES_RE = re.compile(
 _CLUB_NEGADO_ANTES_RE = re.compile(r"no (?:se )?encontr\w*(?:(?!\bpero\b|\baunque\b)[^.\n]){0,60}$", re.I)
 
 
+_COMILLAS = "«»“”\"'‘’"
+
+
 def _club_negado(texto: str, inicio: int, fin: int) -> bool:
+    # Entre comillas es una cita de lo que se buscó («Real Madrid», 'Real Madrid'), no una afirmación.
+    if 0 < inicio and fin < len(texto) and texto[inicio - 1] in _COMILLAS and texto[fin] in _COMILLAS:
+        return True
     frase_ini = max(texto.rfind(c, 0, inicio) for c in ".!?\n") + 1
     frase_fin = min([i for i in (texto.find(c, fin) for c in ".!?\n") if i != -1] or [len(texto)])
     if _SCORE_RE.search(texto[frase_ini:frase_fin]):
