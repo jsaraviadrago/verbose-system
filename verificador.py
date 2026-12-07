@@ -146,8 +146,11 @@ def _penales_como_empate(respuesta: str, fuente: str) -> list[str]:
     por_penales = [p for p in igualados if p[4]]
     empates_reales = [p for p in igualados if not p[4]]
     problemas = []
-    for frase in _frases(respuesta):
-        if not _EMPATE_RE.search(frase) or _PENALES_RE.search(frase):
+    frases = _frases(respuesta)
+    for i, frase in enumerate(frases):
+        # "empataron 3-3. Argentina ganó en los penales": la tanda en la frase siguiente también cuenta.
+        siguiente = frases[i + 1] if i + 1 < len(frases) else ""
+        if not _EMPATE_RE.search(frase) or _PENALES_RE.search(frase) or _PENALES_RE.search(siguiente):
             continue
         marcadores = {int(a) for a, b in _SCORE_RE.findall(frase) if a == b}
         for e1, g, _, e2, _ in por_penales:
@@ -197,6 +200,26 @@ def cargar_equipos_permitidos(ruta_csv: str | Path, columna: str = "NAME") -> li
         return [fila[columna].strip() for fila in csv.DictReader(f) if fila.get(columna, "").strip()]
 
 
+# Un club nombrado para negarlo no es un club inventado: "el Real Madrid es un club", "Real Madrid: no
+# aparece", "no se encontraron selecciones que coincidan con Real Madrid". La negación tiene que estar
+# pegada al nombre; "no encontré datos del Apertura, pero el Real Madrid fue campeón" sigue contando.
+_CLUB_NEGADO_DESPUES_RE = re.compile(
+    r"^[\s*:,]*(?:\w+\s+){0,3}?(?:es un club|no (?:es|son) (?:una )?selecci"
+    r"|no (?:aparec|figur|esta|particip|jug|exist|consta|registr))",
+    re.I,
+)
+_CLUB_NEGADO_ANTES_RE = re.compile(r"no (?:se )?encontr\w*(?:(?!\bpero\b|\baunque\b)[^.\n]){0,60}$", re.I)
+
+
+def _club_negado(texto: str, inicio: int, fin: int) -> bool:
+    frase_ini = max(texto.rfind(c, 0, inicio) for c in ".!?\n") + 1
+    frase_fin = min([i for i in (texto.find(c, fin) for c in ".!?\n") if i != -1] or [len(texto)])
+    if _SCORE_RE.search(texto[frase_ini:frase_fin]):
+        return False
+    return bool(_CLUB_NEGADO_DESPUES_RE.search(texto[fin:frase_fin])
+                or _CLUB_NEGADO_ANTES_RE.search(texto[frase_ini:inicio]))
+
+
 def _menciona(texto: str, nombre: str) -> bool:
     return re.search(rf"(?<!\w){re.escape(nombre)}(?!\w)", texto) is not None
 
@@ -214,6 +237,8 @@ def _clubes_inventados(respuesta: str, fuente: str, equipos_permitidos) -> list[
             ocupado.append((m.start(), m.end()))
             nombre = club.lower()
             if _menciona(fuente_min, nombre) or any(_menciona(p, nombre) for p in permitidos):
+                continue
+            if _club_negado(texto, m.start(), m.end()):
                 continue
             if club not in encontrados:
                 encontrados.append(club)
