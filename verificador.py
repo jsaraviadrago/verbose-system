@@ -47,7 +47,8 @@ import unicodedata
 from pathlib import Path
 
 _NUM_RE = re.compile(r"\d+(?:\.\d+)?")
-_SCORE_RE = re.compile(r"\b(\d{1,2})\s*[-–]\s*(\d{1,2})\b")
+# Sin lookarounds, "2026-12-08" daba un marcador "12-08" y "4-2-3-1" daba "4-2" y "3-1".
+_SCORE_RE = re.compile(r"(?<!\d[-–])\b(\d{1,2})\s*[-–]\s*(\d{1,2})\b(?![-–]\d)")
 _LIST_MARKER_RE = re.compile(r"(?m)^\s*\d+\.\s+")
 _DECIMAL_CERO_RE = re.compile(r"(\d+)\.0+\b")
 _ANIO_RE = re.compile(r"(?:19|20)\d\d")
@@ -158,6 +159,11 @@ def _penales_como_empate(respuesta: str, fuente: str) -> list[str]:
             if marcadores:
                 # con marcador: debe ser el de ese partido y nombrar al menos a uno de los equipos
                 if g not in marcadores or not (e1 in frase or e2 in frase):
+                    continue
+                # "Perú y Chile empataron 0-0" habla de un empate real con ese marcador, no del 0-0 de Colombia
+                # y Chile por penales que también está en la fuente.
+                plana = _sin_acentos(frase)
+                if any(r[1] == g and _sin_acentos(r[0]) in plana and _sin_acentos(r[3]) in plana for r in empates_reales):
                     continue
                 if any(r[1] == g for r in mismos_equipos):
                     continue
