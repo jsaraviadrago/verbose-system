@@ -69,8 +69,8 @@ def buscar_equipo(nombre: str) -> str:
 def buscar_partido(equipo1: str, equipo2: str | None = None, edicion: str | None = None) -> str:
     """
     Encuentra CUÁNDO se jugó un partido (fecha, edición) — NO trae marcador.
-    Si necesitas el resultado, usa historial_entre_equipos o
-    enfrentamientos_entre_equipos en vez de esta.
+    Si necesitas el resultado, usa resultados_equipo (los partidos de un equipo),
+    historial_entre_equipos o enfrentamientos_entre_equipos en vez de esta.
     """
     cypher = """
         MATCH (t1:Team)-[:PLAYED_MATCH]->(m:Match)-[:IN_EDITION]->(e:Edition)
@@ -95,7 +95,7 @@ def buscar_partido(equipo1: str, equipo2: str | None = None, edicion: str | None
     lineas.append("")
     lineas.append(
         "REGLA: Esto NO incluye marcador ni resultado — solo cuándo se jugó. "
-        "Si te preguntan quién ganó o el marcador, di que necesitas otra tool, no lo inventes."
+        "Si te preguntan quién ganó o el marcador, usa resultados_equipo; no lo inventes."
     )
     return "\n".join(lineas)
 

@@ -1,3 +1,5 @@
+import difflib
+import unicodedata
 from functools import lru_cache
 from neo4j_client import run_query
 
@@ -67,10 +69,41 @@ def resolver_equipo(nombre: str) -> tuple[str | None, str | None, list[str]]:
         """,
         {"nombre": nombre},
     )
+    if not filas:
+        filas = _equipos_parecidos(nombre)
     if len(filas) == 1:
         return filas[0]["id"], filas[0]["nombre"], []
     opciones = sorted({f["nombre"] for f in filas})
     return None, None, opciones
+
+
+def _plano(texto: str) -> str:
+    t = unicodedata.normalize("NFKD", str(texto or "").lower())
+    return " ".join("".join(c for c in t if not unicodedata.combining(c)).split())
+
+
+def _equipos_parecidos(nombre: str, corte: float = 0.8) -> list[dict]:
+    """
+    Errores de tipeo: 'florentina' no contiene 'fiorentina', así que la búsqueda por texto no
+    encuentra nada. Se compara contra todos los nombres (actuales e históricos) y se devuelven
+    los equipos cuyo nombre se parece lo suficiente. Con uno solo, el resolver lo usa; con
+    varios, se ofrecen como opciones.
+    """
+    nombres = q(
+        """
+        MATCH (t:Team)-[:USED_NAME]->(n:TeamName)
+        RETURN DISTINCT t.id AS id, t.name AS nombre, n.name AS alias
+        """
+    )
+    por_alias = {}
+    for f in nombres:
+        por_alias.setdefault(_plano(f["alias"]), []).append(f)
+    parecidos = difflib.get_close_matches(_plano(nombre), list(por_alias), n=5, cutoff=corte)
+    equipos = {}
+    for alias in parecidos:
+        for f in por_alias[alias]:
+            equipos.setdefault(f["id"], {"id": f["id"], "nombre": f["nombre"]})
+    return list(equipos.values())
 
 
 def resolver_entidad(nombre: str) -> tuple[str | None, str | None, list[str]]:
