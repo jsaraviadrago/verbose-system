@@ -948,6 +948,87 @@ def goles_equipo_edicion(equipo: str, edicion: str) -> str:
     )
 
 
+def resultados_equipo(equipo: str, edicion: str = None) -> str:
+    """
+    Todos los partidos de un equipo con su marcador, rival, fecha y fase; si se da la edición,
+    solo los de esa edición. Es la tool para "resultados de X en 2026" o "cómo le fue a X".
+    Un partido igualado que se definió por penales no se cuenta como empate.
+    """
+    equipo_id, nombre_equipo, opciones = resolver_equipo(equipo)
+    if equipo_id is None:
+        if not opciones:
+            return f"No se encontró al equipo '{equipo}' en el grafo histórico."
+        return (f"Hay {len(opciones)} equipos que coinciden con '{equipo}': {', '.join(opciones)}. "
+                "Pregúntale al usuario a cuál se refiere.")
+    params = {"tid": equipo_id}
+    filtro = ""
+    nombre_edicion = None
+    if edicion:
+        edicion_id, nombre_edicion, ediciones = resolver_edicion(edicion)
+        if edicion_id is None:
+            return _edicion_no_encontrada(edicion, ediciones)
+        filtro = "WHERE e.id = $eid"
+        params["eid"] = edicion_id
+    filas = q(
+        f"""
+        MATCH (t:Team {{id: $tid}})-[r1:PLAYED_MATCH]->(m:Match)-[:IN_EDITION]->(e:Edition)
+        {filtro}
+        MATCH (rival:Team)-[r2:PLAYED_MATCH]->(m) WHERE rival <> t
+        OPTIONAL MATCH (m)-[:AT_STAGE]->(s:Stage)
+        OPTIONAL MATCH (ganador:Team {{id: m.winnerTeamId}})
+        RETURN e.name AS edicion, e.year AS anio, m.fecha AS fecha, m.partido AS partido, s.name AS fase,
+               r1.goals AS goles, rival.name AS rival, r2.goals AS goles_rival,
+               ganador.name AS ganador, m.resolutionMethod AS resolucion,
+               CASE r1.side WHEN 1 THEN m.penaltiesTeam1 ELSE m.penaltiesTeam2 END AS penales,
+               CASE r1.side WHEN 1 THEN m.penaltiesTeam2 ELSE m.penaltiesTeam1 END AS penales_rival
+        ORDER BY anio, fecha, partido
+        """,
+        params,
+    )
+    if not filas:
+        donde = f" en el {nombre_edicion}" if nombre_edicion else ""
+        return f"{nombre_equipo} no tiene partidos{donde} en el grafo."
+
+    titulo = f"Resultados de {nombre_equipo}" + (f" en el {nombre_edicion}" if nombre_edicion else " (todas las ediciones)")
+    lineas = [titulo + " — cada fila es un partido distinto:", ""]
+    ganados = empatados = perdidos = gan_pen = per_pen = 0
+    a_favor = en_contra = 0
+    for f in filas:
+        g, gr = int(f["goles"] or 0), int(f["goles_rival"] or 0)
+        a_favor += g
+        en_contra += gr
+        cuando = f"fecha {f['fecha']}" if f.get("fecha") is not None else f"partido {f['partido']}"
+        fase = f", {f['fase']}" if f.get("fase") else ""
+        detalle = ""
+        if g > gr:
+            ganados += 1
+            detalle = f"ganó {nombre_equipo}"
+        elif g < gr:
+            perdidos += 1
+            detalle = f"ganó {f['rival']}"
+        elif f.get("penales") is not None and f.get("penales_rival") is not None:
+            gano = f["penales"] > f["penales_rival"]
+            gan_pen += gano
+            per_pen += not gano
+            detalle = (f"empate en el partido, definido por penales {f['penales']}-{f['penales_rival']}: "
+                       f"ganó {nombre_equipo if gano else f['rival']}")
+        else:
+            empatados += 1
+            detalle = "empate"
+        edicion_txt = "" if nombre_edicion else f"{f['edicion']}, "
+        lineas.append(f"  - {edicion_txt}{cuando}{fase}: {nombre_equipo} {g} - {gr} {f['rival']} — {detalle}")
+    lineas.append("")
+    balance = (f"Balance (ya calculado): {len(filas)} partidos; {ganados} ganados, {empatados} empatados, "
+               f"{perdidos} perdidos")
+    if gan_pen or per_pen:
+        balance += f"; además {gan_pen} ganados y {per_pen} perdidos por penales tras empatar en el partido"
+    balance += f". Goles: {a_favor} a favor y {en_contra} en contra."
+    lineas.append(balance)
+    lineas.append("REGLA: copia los marcadores y el balance tal cual; un partido definido por penales no es un "
+                  "empate. No combines goles de filas distintas.")
+    return "\n".join(lineas)
+
+
 def goleador_edicion(edicion: str, n: int = 5) -> str:
     """Ranking de goleadores de una edición: total del jugador en la edición, con su desglose por equipo."""
     edicion_id, nombre_edicion, ediciones = resolver_edicion(edicion)

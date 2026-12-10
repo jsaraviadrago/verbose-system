@@ -9,7 +9,7 @@ from graph_skills import (
     buscar_jugador, buscar_equipo, buscar_partido, buscar_torneo, listar_equipos,
     historia_equipo, cambios_nombre, participaciones_equipo,
     jugador_perfil_historico, top_goleadores_historico, finales_por_equipo,
-    goles_equipo_edicion, goleador_edicion, campeon_edicion,
+    goles_equipo_edicion, goleador_edicion, campeon_edicion, resultados_equipo,
     premios_historicos, historial_entre_equipos, enfrentamientos_entre_equipos,
     ficha_equipo, comparar_equipos, comparar_jugadores, partidos_por_fecha, racha_historica, equipo_mas_dominante,
     encontrar_conexiones, explorar_vecinos,
@@ -39,6 +39,7 @@ TOOL_REGISTRY = {
     "goles_equipo_edicion": goles_equipo_edicion,
     "goleador_edicion": goleador_edicion,
     "campeon_edicion": campeon_edicion,
+    "resultados_equipo": resultados_equipo,
     "finales_por_equipo": finales_por_equipo,
     "premios_historicos": premios_historicos,
     "historial_entre_equipos": historial_entre_equipos,
@@ -368,6 +369,25 @@ TOOL_SCHEMAS = {
                     "equipo1": {"type": ["string", "null"], "description": "Opcional. Omite (o manda null) junto con equipo2 para el escaneo global."},
                     "equipo2": {"type": ["string", "null"], "description": "Opcional, solo válido si ya diste equipo1."},
                 },
+            },
+        },
+    },
+    "resultados_equipo": {
+        "type": "function",
+        "function": {
+            "name": "resultados_equipo",
+            "description": (
+                "Todos los partidos de un equipo con marcador, rival, fecha, fase y penales, más el balance "
+                "ya calculado (ganados, empatados, perdidos, goles). Úsala para 'resultados de X', "
+                "'cómo le fue a X en 2026' o 'qué partidos ganó X'. Con edición, solo esa edición."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "equipo": {"type": "string", "description": "Nombre del equipo (acepta errores de tipeo y nombres históricos)"},
+                    "edicion": {"type": ["string", "null"], "description": "Opcional, ej. 'Torneo anual 2026' o 'Apertura 2024'"},
+                },
+                "required": ["equipo"],
             },
         },
     },

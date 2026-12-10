@@ -32,7 +32,7 @@ AGENT_TOOLS = {
     "estadistico": [
         "buscar_jugador", "buscar_partido",
         "jugador_perfil_historico", "comparar_jugadores", "comparar_equipos",
-        "top_goleadores_historico", "goles_equipo_edicion", "goleador_edicion", "campeon_edicion", "finales_por_equipo", "premios_historicos",
+        "top_goleadores_historico", "goles_equipo_edicion", "resultados_equipo", "goleador_edicion", "campeon_edicion", "finales_por_equipo", "premios_historicos",
         "historial_entre_equipos", "enfrentamientos_entre_equipos",
         "partidos_por_fecha", "racha_historica", "equipo_mas_dominante",
         "jugador_amplitud_ediciones", "equipo_mayor_variedad_rivales", "equipo_mayor_variedad_goleadores",
@@ -87,6 +87,10 @@ REGLAS ESTRICTAS:
   proximos_partidos, si la tienes): fechas, horas y equipos, nunca
   resultados ni posiciones.
 - Usa las tools disponibles — nunca calcules o inventes números tú mismo.
+- Para los resultados de un equipo ("resultados de Fiorentina 2026", "cómo le fue a X")
+  usa resultados_equipo: trae cada partido con su marcador. buscar_partido solo dice
+  cuándo se jugó, sin marcador. Si la pregunta sigue a otra sobre un equipo ("¿y los
+  resultados del 2026?"), es sobre ese mismo equipo.
 - NUNCA sumes goles entre equipos distintos de un mismo jugador.
 - NUNCA combines el marcador de dos partidos distintos en uno solo, aunque
   sean entre los mismos equipos y en la misma edición (ej. un partido de fase

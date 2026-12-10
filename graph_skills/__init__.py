@@ -19,7 +19,7 @@ from graph_skills.history import historia_equipo, cambios_nombre, participacione
 from graph_skills.statistics import (
     jugador_perfil_historico,
     top_goleadores_historico,
-    goles_equipo_edicion, goleador_edicion, campeon_edicion,
+    goles_equipo_edicion, goleador_edicion, campeon_edicion, resultados_equipo,
     finales_por_equipo,
     premios_historicos,
     historial_entre_equipos,
@@ -42,7 +42,7 @@ from graph_skills.graph import (
 __all__ = [
     "buscar_jugador", "buscar_equipo", "buscar_partido", "buscar_torneo", "listar_equipos",
     "historia_equipo", "cambios_nombre", "participaciones_equipo",
-    "jugador_perfil_historico", "top_goleadores_historico", "goles_equipo_edicion", "goleador_edicion", "campeon_edicion", "finales_por_equipo",
+    "jugador_perfil_historico", "top_goleadores_historico", "goles_equipo_edicion", "resultados_equipo", "goleador_edicion", "campeon_edicion", "finales_por_equipo",
     "premios_historicos", "historial_entre_equipos", "enfrentamientos_entre_equipos",
     "ficha_equipo", "comparar_equipos", "comparar_jugadores", "partidos_por_fecha", "racha_historica", "equipo_mas_dominante",
     "encontrar_conexiones", "explorar_vecinos",

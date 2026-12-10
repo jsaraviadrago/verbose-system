@@ -46,6 +46,7 @@ from graph_skills import (
     premios_historicos,
     historial_entre_equipos,
     enfrentamientos_entre_equipos,
+    resultados_equipo,
     partidos_por_fecha,
     racha_historica,
     equipo_mas_dominante,
@@ -160,6 +161,12 @@ def historial_entre_equipos_tool(equipo1: str, equipo2: str) -> str:
 def enfrentamientos_entre_equipos_tool(equipo1: str | None = None, equipo2: str | None = None) -> str:
     """Estadística AGREGADA de enfrentamientos (victorias-empates-derrotas). Sin ningún equipo, escanea TODO el grafo para '¿qué equipo siempre/nunca le ha ganado a otro?'."""
     return enfrentamientos_entre_equipos(equipo1, equipo2)
+
+
+@mcp.tool()
+def resultados_equipo_tool(equipo: str, edicion: str | None = None) -> str:
+    """Todos los partidos de un equipo con marcador, rival, fecha y fase, y su balance; opcionalmente solo una edición (ej. 'Torneo anual 2026')."""
+    return resultados_equipo(equipo, edicion)
 
 
 @mcp.tool()
